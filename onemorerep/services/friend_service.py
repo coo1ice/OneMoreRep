@@ -37,4 +37,4 @@ def workout_detail(user_id,workout_id):
             row=c.execute("SELECT sport_name FROM sports WHERE workout_id=%s",(workout_id,)).fetchone()
             return {"workout_type":"Sports","details":[{"sport_name":row["sport_name"]}] if row else []}
         r=c.execute("SELECT distance,steps,calories,avg_speed FROM walking WHERE workout_id=%s",(workout_id,)).fetchone()
-        return {"workout_type":"Walking","details":dict(r) if r else {}}
+        return {"workout_type":"Walking","details":[dict(r)] if r else []}
