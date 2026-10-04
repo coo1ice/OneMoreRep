@@ -190,6 +190,7 @@ def initialize_schema():
         conn.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT 'user'")
         conn.execute("ALTER TABLE workouts ADD COLUMN IF NOT EXISTS streak_eligible BOOLEAN NOT NULL DEFAULT TRUE")
         conn.execute("ALTER TABLE streaks ADD COLUMN IF NOT EXISTS last_evaluated_date DATE")
+        conn.execute("ALTER TABLE streaks ADD COLUMN IF NOT EXISTS last_freeze_date DATE")
         conn.execute("UPDATE streaks SET last_evaluated_date=coalesce(last_workout_date,current_date-1) WHERE last_evaluated_date IS NULL")
         conn.execute("""INSERT INTO inventory(user_id,item_name,quantity,last_monthly_grant)
             SELECT id,'Streak Freeze',2,date_trunc('month',current_date)::date FROM users

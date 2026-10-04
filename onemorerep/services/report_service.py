@@ -6,6 +6,10 @@ from onemorerep.services.streak_service import available_streak_freezes, update_
 def dashboard(user_id, conn=None):
     with (connect() if conn is None else nullcontext(conn)) as c:
         freezes=available_streak_freezes(c,user_id)
+        freeze_row=c.execute(
+            "SELECT coalesce(last_freeze_date=current_date-1,FALSE) used FROM streaks WHERE user_id=%s",
+            (user_id,),
+        ).fetchone()
         user=c.execute("SELECT display_name FROM users WHERE id=%s",(user_id,)).fetchone()
         streak=c.execute("""SELECT coalesce(s.current_streak,0)+
             coalesce(x.current_streak_delta,0) current_streak,
@@ -40,7 +44,8 @@ def dashboard(user_id, conn=None):
     for period in periods:
         by[period["activity_period"]]={"exp":period["exp_amount"],"duration":period["duration"]}
     rank=next((r["rank"] for r in ranks if r["user_id"]==user_id),None)
-    return {"name":user["display_name"],"streak":streak,"streak_freezes":freezes,"today":today["exp"],"total":total["exp"],
+    return {"name":user["display_name"],"streak":streak,"streak_freezes":freezes,
+        "freeze_used_yesterday":bool(freeze_row and freeze_row["used"]),"today":today["exp"],"total":total["exp"],
         "morning":by["morning"]["exp"],"morning_duration":by["morning"]["duration"],
         "evening":by["evening"]["exp"],"evening_duration":by["evening"]["duration"],"rank":rank}
 

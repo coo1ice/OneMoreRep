@@ -30,7 +30,7 @@ def update_streak(conn, user_id, activity_date=None):
         )
 
     streak = conn.execute(
-        "SELECT current_streak,longest_streak,last_workout_date,last_evaluated_date "
+        "SELECT current_streak,longest_streak,last_workout_date,last_evaluated_date,last_freeze_date "
         "FROM streaks WHERE user_id=%s FOR UPDATE",
         (user_id,),
     ).fetchone()
@@ -38,11 +38,13 @@ def update_streak(conn, user_id, activity_date=None):
         cursor = today - timedelta(days=1)
         current = longest = 0
         last_workout = None
+        last_freeze = None
     else:
         cursor = streak["last_evaluated_date"] or today - timedelta(days=1)
         current = streak["current_streak"]
         longest = streak["longest_streak"]
         last_workout = streak["last_workout_date"]
+        last_freeze = streak.get("last_freeze_date")
 
     # Evaluate today only when an eligible session exists; otherwise today is not missed yet.
     has_today_activity = activity_date == today or conn.execute(
@@ -68,6 +70,7 @@ def update_streak(conn, user_id, activity_date=None):
         elif current > 0:
             if freezes:
                 freezes -= 1
+                last_freeze = cursor
             else:
                 current = 0
 
@@ -76,12 +79,12 @@ def update_streak(conn, user_id, activity_date=None):
         (freezes, user_id, STREAK_FREEZE),
     )
     conn.execute(
-        """INSERT INTO streaks(user_id,current_streak,longest_streak,last_workout_date,last_evaluated_date)
-           VALUES(%s,%s,%s,%s,%s)
+        """INSERT INTO streaks(user_id,current_streak,longest_streak,last_workout_date,last_evaluated_date,last_freeze_date)
+           VALUES(%s,%s,%s,%s,%s,%s)
            ON CONFLICT(user_id) DO UPDATE SET current_streak=EXCLUDED.current_streak,
              longest_streak=EXCLUDED.longest_streak,last_workout_date=EXCLUDED.last_workout_date,
-             last_evaluated_date=EXCLUDED.last_evaluated_date""",
-        (user_id, current, longest, last_workout, cursor),
+             last_evaluated_date=EXCLUDED.last_evaluated_date,last_freeze_date=EXCLUDED.last_freeze_date""",
+        (user_id, current, longest, last_workout, cursor, last_freeze),
     )
     return current
 

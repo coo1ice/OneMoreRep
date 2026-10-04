@@ -13,6 +13,7 @@ export type AdminReport = {
 export type Dashboard = {
   name: string; streak: { current_streak: number; longest_streak: number } | null;
   streak_freezes: number;
+  freeze_used_yesterday: boolean;
   today: number; total: number; morning: number; morning_duration: number;
   evening: number; evening_duration: number; rank: number | null;
 };

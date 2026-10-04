@@ -252,5 +252,8 @@ tbody tr:hover,.current-user-row{background:#22272E}
 .table-kind.detail-trigger:hover svg:last-child{color:var(--orange,#FF7A00);transform:translateX(2px)}
 .today-header-meta{display:flex;align-items:center;justify-content:flex-end;gap:10px}
 .freeze-count{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:10px;white-space:nowrap}
-.freeze-count svg{color:var(--orange,#FF7A00)}
+.freeze-count svg{color:#55dff2}
+.metric-icon.cyan{color:#55dff2!important;background:#15333a!important;border-color:#28515a!important}
+.ice-symbol{color:#55dff2;flex:0 0 auto}
+@media(max-width:600px){.today-panel .panel-heading{align-items:flex-start;flex-direction:column;gap:8px}.today-header-meta{width:100%;justify-content:flex-start;flex-wrap:wrap}.today-panel .panel-heading h2{font-size:16px}}
 @media(max-width:440px){.today-header-meta{flex-wrap:wrap;gap:6px}.freeze-count{font-size:9px}}
