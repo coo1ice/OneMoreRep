@@ -9,7 +9,9 @@ def register(username,password,display_name):
     try:
         with transaction() as conn:
             row=conn.execute("INSERT INTO users(username,password_hash,display_name) VALUES(%s,%s,%s) RETURNING id",(username,hashed,display_name)).fetchone()
-            conn.execute("INSERT INTO streaks(user_id,current_streak,longest_streak) VALUES(%s,0,0)",(row["id"],))
+            conn.execute("INSERT INTO streaks(user_id,current_streak,longest_streak,last_evaluated_date) VALUES(%s,0,0,current_date-1)",(row["id"],))
+            conn.execute("""INSERT INTO inventory(user_id,item_name,quantity,last_monthly_grant)
+                VALUES(%s,'Streak Freeze',2,date_trunc('month',current_date)::date)""",(row["id"],))
             return row["id"]
     except Exception as exc:
         if getattr(exc,"sqlstate",None)=="23505": raise ValueError("That username is already registered.") from exc

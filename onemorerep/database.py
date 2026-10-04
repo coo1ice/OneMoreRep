@@ -140,6 +140,13 @@ def initialize_schema():
         "CREATE INDEX IF NOT EXISTS idx_progress_reports_user_date ON progress_reports(user_id,report_date DESC)",
         "CREATE INDEX IF NOT EXISTS idx_feed_comments_post_created ON feed_comments(post_id,created_at)",
         "CREATE INDEX IF NOT EXISTS idx_sessions_expiry ON web_sessions(expires_at)",
+        """CREATE TABLE IF NOT EXISTS inventory (
+            user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            item_name TEXT NOT NULL,
+            quantity INTEGER NOT NULL DEFAULT 0 CHECK(quantity >= 0),
+            last_monthly_grant DATE NOT NULL,
+            PRIMARY KEY(user_id,item_name)
+        )""",
     ]
     with transaction() as conn:
         rows = conn.execute("SELECT table_name FROM information_schema.tables WHERE table_schema=current_schema() AND table_type='BASE TABLE'").fetchall()
@@ -182,6 +189,11 @@ def initialize_schema():
         END $$""")
         conn.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT 'user'")
         conn.execute("ALTER TABLE workouts ADD COLUMN IF NOT EXISTS streak_eligible BOOLEAN NOT NULL DEFAULT TRUE")
+        conn.execute("ALTER TABLE streaks ADD COLUMN IF NOT EXISTS last_evaluated_date DATE")
+        conn.execute("UPDATE streaks SET last_evaluated_date=coalesce(last_workout_date,current_date-1) WHERE last_evaluated_date IS NULL")
+        conn.execute("""INSERT INTO inventory(user_id,item_name,quantity,last_monthly_grant)
+            SELECT id,'Streak Freeze',2,date_trunc('month',current_date)::date FROM users
+            ON CONFLICT(user_id,item_name) DO NOTHING""")
         conn.execute("""DO $$ BEGIN
             IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname='users_role_check') THEN
               ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN ('user','admin'));

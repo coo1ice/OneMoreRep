@@ -59,24 +59,35 @@ class StreakTests(unittest.TestCase):
 
     def test_backfilled_workout_cannot_bridge_a_broken_streak(self):
         today=date(2026,10,3)
+        month_start=date(2026,10,1)
         class Result:
             def __init__(self, one=None, many=None): self.one=one; self.many=many
             def fetchone(self): return self.one
             def fetchall(self): return self.many or []
         class FakeConnection:
-            def __init__(self): self.saved=None
+            def __init__(self): self.saved=None; self.inventory_quantity=0; self.queries=[]
             def execute(self,sql,params=()):
+                self.queries.append(sql)
+                if "SELECT current_date" in sql:
+                    return Result(one={"today":today,"month_start":month_start})
+                if "FROM inventory" in sql and "FOR UPDATE" in sql:
+                    return Result(one={"quantity":0,"last_monthly_grant":month_start})
+                if "FROM streaks" in sql and "FOR UPDATE" in sql:
+                    return Result(one={"current_streak":1,"longest_streak":2,
+                                       "last_workout_date":today-timedelta(days=2),
+                                       "last_evaluated_date":today-timedelta(days=2)})
                 if "SELECT DISTINCT workout_date" in sql:
                     self.asserted_filter="streak_eligible=TRUE" in sql
-                    # Oct 2 is a late-entered workout and must not bridge Oct 1 to Oct 3.
-                    return Result(many=[{"activity_date":today-timedelta(days=2)},
-                                        {"activity_date":today}])
-                if "SELECT current_date" in sql: return Result(one={"today":today})
+                    # The late-entered Oct 2 workout is ineligible, so this day is missed.
+                    return Result(many=[])
                 if "INSERT INTO streaks" in sql: self.saved=params
+                if "UPDATE inventory SET quantity" in sql: self.inventory_quantity=params[0]
+                if "SELECT 1 FROM workouts" in sql: return Result()
                 return Result(one={"user_id":1})
         conn=FakeConnection()
-        self.assertEqual(update_streak(conn,1),1)
+        self.assertEqual(update_streak(conn,1),0)
         self.assertTrue(conn.asserted_filter)
-        self.assertEqual(conn.saved,(1,1,1,today))
+        self.assertEqual(conn.saved,(1,0,2,today-timedelta(days=2),today-timedelta(days=1)))
+        self.assertEqual(conn.inventory_quantity,0)
 
 if __name__=="__main__": unittest.main()

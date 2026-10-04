@@ -1,8 +1,11 @@
 from onemorerep.services.friend_group_service import member_ids
+from onemorerep.services.streak_service import update_streak
 
 
 def leaderboard(conn, user_id, group_id=None):
     visible_ids = member_ids(conn, user_id, group_id)
+    for member_id in sorted(visible_ids):
+        update_streak(conn, member_id)
     return conn.execute("""WITH exp_rows AS (
         SELECT user_id,activity_date::timestamptz earned_at,exp_amount,0 weekly_amount,0 monthly_amount
         FROM exp_records
@@ -15,7 +18,7 @@ def leaderboard(conn, user_id, group_id=None):
         FROM exp_rows GROUP BY user_id
       ), workout_totals AS (
         SELECT u.id user_id,count(w.id)+coalesce(a.workout_delta,0) total_workouts,
-          CASE WHEN s.last_workout_date>=current_date-1 THEN coalesce(s.current_streak,0) ELSE 0 END+
+          coalesce(s.current_streak,0)+
             coalesce(a.current_streak_delta,0) current_streak,
           coalesce(s.longest_streak,0)+coalesce(a.longest_streak_delta,0) longest_streak
         FROM users u LEFT JOIN workouts w ON w.user_id=u.id

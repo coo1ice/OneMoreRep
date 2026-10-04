@@ -250,3 +250,7 @@ tbody tr:hover,.current-user-row{background:#22272E}
 .table-kind.detail-trigger svg:last-child{color:var(--muted);transition:transform .15s ease,color .15s ease}
 .table-kind.detail-trigger:hover{background:transparent;border-color:transparent;color:var(--text)}
 .table-kind.detail-trigger:hover svg:last-child{color:var(--orange,#FF7A00);transform:translateX(2px)}
+.today-header-meta{display:flex;align-items:center;justify-content:flex-end;gap:10px}
+.freeze-count{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:10px;white-space:nowrap}
+.freeze-count svg{color:var(--orange,#FF7A00)}
+@media(max-width:440px){.today-header-meta{flex-wrap:wrap;gap:6px}.freeze-count{font-size:9px}}

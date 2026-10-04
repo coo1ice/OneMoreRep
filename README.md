@@ -59,6 +59,7 @@ For a separate PostgreSQL installation, create a UTF-8 database named `onemorere
 - Record strength, walking, and sports activities, with an optional private workout photo.
 - Keep private progress reports with optional notes and fitness photos; weight is not required or displayed.
 - Earn capped morning/evening EXP and track activity streaks.
+- Receive two `Streak Freeze` items in your inventory each calendar month. Each one covers one missed day without increasing or resetting the streak; uncovered missed days reset it.
 - Backdated workouts can earn EXP but do not restore or extend a streak.
 - Send, accept, and manage friend requests.
 - Organize accepted friends into private groups and view leaderboards for a group or all of your friends.

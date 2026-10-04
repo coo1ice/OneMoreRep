@@ -1,11 +1,13 @@
 from contextlib import nullcontext
 from onemorerep.database import connect
 from onemorerep.services.exp_service import activity_period
+from onemorerep.services.streak_service import available_streak_freezes, update_streak
 
 def dashboard(user_id, conn=None):
     with (connect() if conn is None else nullcontext(conn)) as c:
+        freezes=available_streak_freezes(c,user_id)
         user=c.execute("SELECT display_name FROM users WHERE id=%s",(user_id,)).fetchone()
-        streak=c.execute("""SELECT CASE WHEN s.last_workout_date>=current_date-1 THEN coalesce(s.current_streak,0) ELSE 0 END+
+        streak=c.execute("""SELECT coalesce(s.current_streak,0)+
             coalesce(x.current_streak_delta,0) current_streak,
             coalesce(s.longest_streak,0)+coalesce(x.longest_streak_delta,0) longest_streak,s.last_workout_date
             FROM (SELECT %s::bigint user_id) u LEFT JOIN streaks s ON s.user_id=u.user_id
@@ -38,7 +40,7 @@ def dashboard(user_id, conn=None):
     for period in periods:
         by[period["activity_period"]]={"exp":period["exp_amount"],"duration":period["duration"]}
     rank=next((r["rank"] for r in ranks if r["user_id"]==user_id),None)
-    return {"name":user["display_name"],"streak":streak,"today":today["exp"],"total":total["exp"],
+    return {"name":user["display_name"],"streak":streak,"streak_freezes":freezes,"today":today["exp"],"total":total["exp"],
         "morning":by["morning"]["exp"],"morning_duration":by["morning"]["duration"],
         "evening":by["evening"]["exp"],"evening_duration":by["evening"]["duration"],"rank":rank}
 
@@ -67,6 +69,7 @@ def history(user_id,exp_only=False,conn=None,limit=None):
 
 def statistics(user_id):
     with connect() as c:
+        update_streak(c,user_id)
         return c.execute("""SELECT (SELECT coalesce(sum(exp_amount),0) FROM exp_records WHERE user_id=%s) +
         (SELECT coalesce(sum(amount),0) FROM exp_adjustments WHERE user_id=%s) total_exp,
         (SELECT count(*) FROM workouts WHERE user_id=%s) +
@@ -79,6 +82,6 @@ def statistics(user_id):
         coalesce((SELECT sum(steps) FROM walking x JOIN workouts w ON w.id=x.workout_id WHERE w.user_id=%s),0) total_steps,
         coalesce((SELECT longest_streak FROM streaks WHERE user_id=%s),0) +
         (SELECT coalesce(sum(longest_streak_delta),0) FROM exp_adjustments WHERE user_id=%s) longest_streak,
-        coalesce((SELECT CASE WHEN last_workout_date>=current_date-1 THEN current_streak ELSE 0 END FROM streaks WHERE user_id=%s),0) +
+        coalesce((SELECT current_streak FROM streaks WHERE user_id=%s),0) +
         (SELECT coalesce(sum(current_streak_delta),0) FROM exp_adjustments WHERE user_id=%s) current_streak""",
         (user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id)).fetchone()
