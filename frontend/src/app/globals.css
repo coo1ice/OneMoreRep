@@ -175,7 +175,7 @@ tbody tr:hover,.current-user-row{background:#22272E}
   min-height:0;padding:14px 16px;background:transparent;border:0;border-radius:0;box-shadow:none;
   border-right:1px solid var(--border);justify-content:center
 }
-.metric-card:nth-child(4n),.stats-grid .metric-card:nth-child(3n){border-right:0}
+.metric-grid>.metric-card:nth-child(4n){border-right:0}
 .metric-icon{width:auto;height:auto;margin:0 0 8px;background:transparent!important;color:var(--saffron)}
 .metric-card strong{margin-top:3px}
 .mini-feed-list{grid-template-columns:1fr;gap:0}
