@@ -188,6 +188,12 @@ def initialize_schema():
             END IF;
         END $$""")
         conn.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT 'user'")
+        conn.execute("""DO $$ BEGIN
+            IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname='users_username_format_check') THEN
+              ALTER TABLE users ADD CONSTRAINT users_username_format_check
+                CHECK (username ~ '^[a-z]{3,40}$') NOT VALID;
+            END IF;
+        END $$""")
         conn.execute("ALTER TABLE workouts ADD COLUMN IF NOT EXISTS streak_eligible BOOLEAN NOT NULL DEFAULT TRUE")
         conn.execute("ALTER TABLE streaks ADD COLUMN IF NOT EXISTS last_evaluated_date DATE")
         conn.execute("ALTER TABLE streaks ADD COLUMN IF NOT EXISTS last_freeze_date DATE")

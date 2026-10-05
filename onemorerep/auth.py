@@ -1,9 +1,12 @@
 import bcrypt
+import re
 from onemorerep.database import connect, transaction
 
 def register(username,password,display_name):
-    username=username.strip(); display_name=display_name.strip()
+    username=(username or "").strip().lower(); display_name=(display_name or "").strip()
     if not username or not password or not display_name: raise ValueError("All fields are required.")
+    if not re.fullmatch(r"[a-z]{3,40}",username):
+        raise ValueError("Username must be 3–40 lowercase letters with no spaces, numbers, or symbols.")
     if len(password)<8: raise ValueError("Password must be at least 8 characters.")
     hashed=bcrypt.hashpw(password.encode(),bcrypt.gensalt()).decode()
     try:
@@ -18,7 +21,8 @@ def register(username,password,display_name):
         raise
 
 def login(username,password):
+    username=(username or "").strip().lower()
     with connect() as conn:
-        row=conn.execute("SELECT id,username,display_name,role,password_hash FROM users WHERE username=%s",(username.strip(),)).fetchone()
+        row=conn.execute("SELECT id,username,display_name,role,password_hash FROM users WHERE username=%s",(username,)).fetchone()
     if not row or not bcrypt.checkpw(password.encode(),row["password_hash"].encode()): return None
     return {k:row[k] for k in ("id","username","display_name","role")}
