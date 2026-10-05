@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Activity, Award, ChevronRight, Dumbbell, Footprints, Flame, LogOut, Sparkles, Trophy, Users, X, Trash2 } from 'lucide-react';
+import { Activity, Award, ChevronRight, Dumbbell, Footprints, Flame, Layers, LogOut, Repeat2, Sparkles, Trophy, Users, X, Trash2 } from 'lucide-react';
 import { Achievement, ExpRecord, FriendGroup, LeaderboardRow, Statistics, User, Workout, WorkoutDetail } from '@/types';
 import { initials, PageHeading, MetricCard, EmptyState, durationLabel, niceDate, nicePeriod } from '@/components/views/shared';
 export function HistoryView({ rows, onShare, onDelete, onDetails }: { rows:Workout[]; onShare:()=>void; onDelete:(id:number)=>void; onDetails:(id:number)=>Promise<WorkoutDetail> }) {
@@ -28,8 +28,8 @@ export function LeaderboardView({ rows, groups, currentId, onSelectGroup }: { ro
 }
 
 export function StatisticsView({ data }: { data:Statistics|null }) {
-  const items=[['Total EXP',data?.total_exp??0,Sparkles],['Total workouts',data?.total_workouts??0,Activity],['Strength workouts',data?.strength_workouts??0,Dumbbell],['Walking sessions',data?.walking_sessions??0,Footprints],['Sports sessions',data?.sports_sessions??0,Activity],['Weight lifted',`${Number(data?.total_weight??0).toLocaleString()} kg`,Award],['Walking distance',`${Number(data?.total_distance??0).toLocaleString()} km`,Footprints],['Total steps',Number(data?.total_steps??0).toLocaleString(),Activity],['Longest streak',`${data?.longest_streak??0} days`,Flame]] as const;
-  return <><PageHeading title="Statistics"/><section className="stats-grid">{items.map(([label,value,Icon])=><MetricCard key={label} icon={Icon} label={label} value={value} tone="blue"/>)}<MetricCard icon={Flame} label="Current streak" value={`${data?.current_streak??0} days`} tone="orange"/></section></>;
+  const items=[['Total EXP',data?.total_exp??0,Sparkles],['Total workouts',data?.total_workouts??0,Activity],['Strength workouts',data?.strength_workouts??0,Dumbbell],['Walking sessions',data?.walking_sessions??0,Footprints],['Sports sessions',data?.sports_sessions??0,Activity],['Total reps',Number(data?.total_reps??0).toLocaleString(),Repeat2],['Total sets',Number(data?.total_sets??0).toLocaleString(),Layers],['Weight lifted',`${Number(data?.total_weight??0).toLocaleString()} kg`,Award],['Walking distance',`${Number(data?.total_distance??0).toLocaleString()} km`,Footprints],['Total steps',Number(data?.total_steps??0).toLocaleString(),Activity],['Longest streak',`${data?.longest_streak??0} days`,Flame],['Current streak',`${data?.current_streak??0} days`,Flame]] as const;
+  return <><PageHeading title="Statistics"/><section className="stats-grid">{items.map(([label,value,Icon])=><MetricCard key={label} icon={Icon} label={label} value={value} tone={label==='Current streak'?'orange':'blue'}/>)}</section></>;
 }
 
 export function ProfileView({ user, stats, achievements, onSignOut }: { user:User; stats:Statistics|null; achievements:Achievement[]; onSignOut:()=>void }) {

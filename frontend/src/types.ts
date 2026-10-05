@@ -44,7 +44,8 @@ export type FriendList = { incoming: FriendRequest[]; outgoing: Friend[]; friend
 export type FriendGroup = { id:number; name:string; owner_id:number; is_owner:boolean; members:Array<{id:number;username?:string;display_name?:string;is_me?:boolean}> };
 export type Statistics = {
   total_exp: number; total_workouts: number; strength_workouts: number;
-  walking_sessions: number; sports_sessions: number; total_weight: number; total_distance: number;
+  walking_sessions: number; sports_sessions: number; total_reps: number; total_sets: number;
+  total_weight: number; total_distance: number;
   total_steps: number; longest_streak: number; current_streak: number;
 };
 export type LeaderboardRow = {

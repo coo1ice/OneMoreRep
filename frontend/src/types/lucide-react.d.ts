@@ -19,11 +19,13 @@ declare module "lucide-react" {
   export const Flame: LucideIcon;
   export const Heart: LucideIcon;
   export const ImagePlus: LucideIcon;
+  export const Layers: LucideIcon;
   export const LayoutDashboard: LucideIcon;
   export const LoaderCircle: LucideIcon;
   export const LogOut: LucideIcon;
   export const Menu: LucideIcon;
   export const Plus: LucideIcon;
+  export const Repeat2: LucideIcon;
   export const Send: LucideIcon;
   export const ShieldCheck: LucideIcon;
   export const Sparkles: LucideIcon;
