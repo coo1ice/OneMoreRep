@@ -260,3 +260,16 @@ tbody tr:hover,.current-user-row{background:#22272E}
 @media(max-width:600px){.today-panel .panel-heading{align-items:flex-start;flex-direction:column;gap:8px}.today-header-meta{width:100%;justify-content:flex-start;flex-wrap:wrap}.today-panel .panel-heading h2{font-size:16px}}
 @media(max-width:440px){.today-header-meta{flex-wrap:wrap;gap:6px}.freeze-count{font-size:9px}}
 @media(max-width:420px){.topbar-right{gap:6px}.topbar-date{padding:5px 6px;font-size:9px}.top-exp{gap:4px}.top-exp svg{width:12px;height:12px}}
+
+/* Statistics has ten values: keep them in two complete, aligned rows. */
+.stats-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border:0;border-bottom:1px solid var(--border)}
+.stats-grid>.metric-card{border:0;border-right:1px solid var(--border);border-top:0;justify-content:center}
+.stats-grid>.metric-card:nth-child(5n){border-right:0}
+.stats-grid>.metric-card:nth-child(-n+5){border-bottom:1px solid var(--border)}
+@media(max-width:760px){
+  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats-grid>.metric-card{border-right:1px solid var(--border);border-bottom:1px solid var(--border)}
+  .stats-grid>.metric-card:nth-child(2n){border-right:0}
+  .stats-grid>.metric-card:nth-child(-n+5){border-bottom:1px solid var(--border)}
+  .stats-grid>.metric-card:nth-last-child(-n+2){border-bottom:0}
+}
