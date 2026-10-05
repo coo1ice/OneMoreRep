@@ -34,12 +34,12 @@ export function describeLeaderboardChanges(item:LeaderboardChanges) {
   return values.filter(([,amount])=>amount!==0).map(([label,amount])=>`${label} ${amount>0?'+':''}${amount}`).join(' · ');
 }
 
-export function PageHeading({ eyebrow, title, subtitle, action }: { eyebrow:string; title:string; subtitle:string; action?:ReactNode }) {
-  return <div className="page-heading"><div><div className="eyebrow">{eyebrow}</div><h1>{title}</h1><p>{subtitle}</p></div>{action}</div>;
+export function PageHeading({ title, action }: { title:string; action?:ReactNode }) {
+  return <div className="page-heading"><h1>{title}</h1>{action}</div>;
 }
 
-export function MetricCard({ icon:Icon, label, value, note, tone='navy' }: { icon:typeof Activity; label:string; value:string|number; note:string; tone?:string }) {
-  return <div className="metric-card"><span className={`metric-icon ${tone}`}><Icon size={19} /></span><span className="metric-label">{label}</span><strong>{value}</strong><small>{note}</small></div>;
+export function MetricCard({ icon:Icon, label, value, tone='navy' }: { icon:typeof Activity; label:string; value:string|number; tone?:string }) {
+  return <div className="metric-card"><span className={`metric-icon ${tone}`}><Icon size={19} /></span><span className="metric-label">{label}</span><strong>{value}</strong></div>;
 }
 
 export function EmptyState({ icon:Icon, title, text, action, onClick }: { icon:typeof Activity; title:string; text:string; action?:string; onClick?:()=>void }) {

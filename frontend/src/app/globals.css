@@ -256,6 +256,7 @@ tbody tr:hover,.current-user-row{background:#22272E}
 .freeze-count svg{color:#55dff2}
 .metric-icon.cyan{color:#55dff2!important;background:#15333a!important;border-color:#28515a!important}
 .ice-symbol{color:#55dff2;flex:0 0 auto}
+.page-heading h1{margin:0}
 @media(max-width:600px){.today-panel .panel-heading{align-items:flex-start;flex-direction:column;gap:8px}.today-header-meta{width:100%;justify-content:flex-start;flex-wrap:wrap}.today-panel .panel-heading h2{font-size:16px}}
 @media(max-width:440px){.today-header-meta{flex-wrap:wrap;gap:6px}.freeze-count{font-size:9px}}
 @media(max-width:420px){.topbar-right{gap:6px}.topbar-date{padding:5px 6px;font-size:9px}.top-exp{gap:4px}.top-exp svg{width:12px;height:12px}}
