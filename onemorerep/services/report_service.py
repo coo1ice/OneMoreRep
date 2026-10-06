@@ -45,7 +45,8 @@ def dashboard(user_id, conn=None):
         by[period["activity_period"]]={"exp":period["exp_amount"],"duration":period["duration"]}
     rank=next((r["rank"] for r in ranks if r["user_id"]==user_id),None)
     return {"name":user["display_name"],"streak":streak,"streak_freezes":freezes,
-        "freeze_used_yesterday":bool(freeze_row and freeze_row["used"]),"today":today["exp"],"total":total["exp"],
+        "streak_freeze_active":bool(freeze_row and freeze_row["used"] and not today_workouts),
+        "today":today["exp"],"total":total["exp"],
         "morning":by["morning"]["exp"],"morning_duration":by["morning"]["duration"],
         "evening":by["evening"]["exp"],"evening_duration":by["evening"]["duration"],"rank":rank}
 
