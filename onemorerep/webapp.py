@@ -114,6 +114,10 @@ class AdminExpAdjustmentIn(BaseModel):
     workout_delta:int=Field(default=0,ge=-1_000_000,le=1_000_000)
     reason:str=Field(min_length=1,max_length=250)
 
+class AdminStreakFreezeUpdate(BaseModel):
+    quantity:int=Field(ge=0,le=100_000)
+    reason:str=Field(min_length=1,max_length=250)
+
 class AdminProgressUpdate(BaseModel):
     notes:str=Field(default="",max_length=1000)
 
@@ -260,6 +264,16 @@ def update_admin_member(user_id:int,payload:AdminMemberUpdate,_admin:Annotated[d
 def adjust_admin_member_exp(user_id:int,payload:AdminExpAdjustmentIn,admin:Annotated[dict,Depends(admin_user)]):
     try:
         result=admin_service.adjust_exp(user_id,admin["id"],admin["username"],payload.model_dump(exclude={"reason"}),payload.reason)
+    except ValueError as exc:
+        raise HTTPException(status_code=422,detail=str(exc)) from exc
+    if not result: raise HTTPException(status_code=404,detail="Account not found.")
+    return result
+
+
+@app.put("/api/admin/users/{user_id}/streak-freezes")
+def adjust_admin_streak_freezes(user_id:int,payload:AdminStreakFreezeUpdate,admin:Annotated[dict,Depends(admin_user)]):
+    try:
+        result=admin_service.adjust_streak_freezes(user_id,admin["id"],admin["username"],payload.quantity,payload.reason)
     except ValueError as exc:
         raise HTTPException(status_code=422,detail=str(exc)) from exc
     if not result: raise HTTPException(status_code=404,detail="Account not found.")

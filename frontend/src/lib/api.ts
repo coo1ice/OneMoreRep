@@ -29,6 +29,7 @@ export const api = {
   adminReport: (id: number) => request<AdminReport>(`/api/admin/users/${id}`),
   adminUpdateMember: (id:number, display_name:string) => request(`/api/admin/users/${id}`, { method:"PUT", body:JSON.stringify({display_name}) }),
   adminAdjustLeaderboard: (id:number, changes:LeaderboardChanges, reason:string) => request<Record<string,number>>(`/api/admin/users/${id}/exp-adjustments`, { method:"POST", body:JSON.stringify({...changes,reason}) }),
+  adminAdjustStreakFreezes: (id:number, quantity:number, reason:string) => request<{previous_quantity:number;quantity:number}>(`/api/admin/users/${id}/streak-freezes`, { method:"PUT", body:JSON.stringify({quantity,reason}) }),
   adminUpdateWorkout: (userId:number,id:number,payload:unknown) => request(`/api/admin/users/${userId}/workouts/${id}`, { method:"PUT", body:JSON.stringify(payload) }),
   adminUpdateProgress: (userId:number,id:number,payload:{notes:string}) => request(`/api/admin/users/${userId}/progress/${id}`, { method:"PUT", body:JSON.stringify(payload) }),
   adminUpdatePost: (userId:number,id:number,caption:string) => request(`/api/admin/users/${userId}/posts/${id}`, { method:"PUT", body:JSON.stringify({caption}) }),

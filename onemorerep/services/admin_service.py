@@ -64,6 +64,9 @@ def user_report(user_id):
         exp_adjustments=conn.execute("""SELECT amount,weekly_amount,monthly_amount,current_streak_delta,
             longest_streak_delta,workout_delta,reason,admin_username,created_at
             FROM exp_adjustments WHERE user_id=%s ORDER BY created_at DESC,id DESC""",(user_id,)).fetchall()
+        freeze_inventory=conn.execute("SELECT quantity FROM inventory WHERE user_id=%s AND item_name='Streak Freeze'",(user_id,)).fetchone()
+        inventory_adjustments=conn.execute("""SELECT previous_quantity,quantity,reason,admin_username,created_at
+            FROM inventory_adjustments WHERE user_id=%s ORDER BY created_at DESC,id DESC""",(user_id,)).fetchall()
     exercises_by_workout={}
     for item in exercise_rows:
         exercises_by_workout.setdefault(item["workout_id"],[]).append({
@@ -81,7 +84,32 @@ def user_report(user_id):
     for row in posts:
         row["image_url"]=f"/api/admin/users/{user_id}/posts/{row['id']}/image" if row.pop("has_image") else None
     return {"user":user,"workouts":workouts,"progress_reports":progress,"posts":posts,
-        "comments":comments,"likes":likes,"exp_adjustments":exp_adjustments}
+        "comments":comments,"likes":likes,"exp_adjustments":exp_adjustments,
+        "streak_freezes":freeze_inventory["quantity"] if freeze_inventory else 0,
+        "inventory_adjustments":inventory_adjustments}
+
+
+def adjust_streak_freezes(user_id,admin_id,admin_username,quantity,reason):
+    reason=(reason or "").strip()
+    quantity=int(quantity)
+    if quantity<0 or quantity>100_000:
+        raise ValueError("Streak Freeze quantity must be between 0 and 100,000.")
+    if not reason or len(reason)>250:
+        raise ValueError("Enter a reason of 1 to 250 characters.")
+    with transaction() as conn:
+        if not conn.execute("SELECT id FROM users WHERE id=%s FOR UPDATE",(user_id,)).fetchone():
+            return None
+        current=conn.execute("SELECT quantity FROM inventory WHERE user_id=%s AND item_name='Streak Freeze' FOR UPDATE",(user_id,)).fetchone()
+        previous=int(current["quantity"]) if current else 0
+        if previous==quantity:
+            raise ValueError("The member already has that number of streak freezes.")
+        conn.execute("""INSERT INTO inventory(user_id,item_name,quantity,last_monthly_grant)
+            VALUES(%s,'Streak Freeze',%s,date_trunc('month',current_date)::date)
+            ON CONFLICT(user_id,item_name) DO UPDATE SET quantity=EXCLUDED.quantity""",(user_id,quantity))
+        conn.execute("""INSERT INTO inventory_adjustments(user_id,admin_user_id,admin_username,
+            previous_quantity,quantity,reason) VALUES(%s,%s,%s,%s,%s,%s)""",
+            (user_id,admin_id,admin_username,previous,quantity,reason))
+    return {"previous_quantity":previous,"quantity":quantity}
 
 
 def adjust_exp(user_id,admin_id,admin_username,changes,reason):

@@ -4,6 +4,8 @@ export type LeaderboardChanges = {amount:number;weekly_amount:number;monthly_amo
 export type AdminReport = {
   user: AdminAccount;
   exp_adjustments:Array<LeaderboardChanges & {reason:string;admin_username:string;created_at:string}>;
+  streak_freezes:number;
+  inventory_adjustments:Array<{previous_quantity:number;quantity:number;reason:string;admin_username:string;created_at:string}>;
   workouts: Array<{ id:number; workout_type:string; workout_date:string; start_time:string; duration:number; notes:string; exp_amount:number|null; sport_name:string|null; walking:{distance:number;steps:number;calories:number;avg_speed:number}|null; exercises:Array<{exercise_name:string;weight:number;reps:number;sets:number}>; image_url:string|null }>;
   progress_reports: Array<{ id:number; report_date:string; notes:string; image_url:string|null }>;
   posts: Array<{ id:number; caption:string; created_at:string; workout_id:number|null; achievement_name:string|null; image_url:string|null; likes_count:number; comments_count:number }>;

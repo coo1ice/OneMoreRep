@@ -147,6 +147,16 @@ def initialize_schema():
             last_monthly_grant DATE NOT NULL,
             PRIMARY KEY(user_id,item_name)
         )""",
+        """CREATE TABLE IF NOT EXISTS inventory_adjustments (
+            id BIGSERIAL PRIMARY KEY,
+            user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            admin_user_id BIGINT REFERENCES users(id) ON DELETE SET NULL,
+            admin_username TEXT NOT NULL,
+            previous_quantity INTEGER NOT NULL CHECK(previous_quantity >= 0),
+            quantity INTEGER NOT NULL CHECK(quantity >= 0),
+            reason TEXT NOT NULL CHECK(length(reason) BETWEEN 1 AND 250),
+            created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+        )""",
     ]
     with transaction() as conn:
         rows = conn.execute("SELECT table_name FROM information_schema.tables WHERE table_schema=current_schema() AND table_type='BASE TABLE'").fetchall()
