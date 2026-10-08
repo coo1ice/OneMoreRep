@@ -15,6 +15,7 @@ def dashboard(user_id, conn=None):
         preferences=c.execute("SELECT rest_days,rest_days_changed FROM user_preferences WHERE user_id=%s",(user_id,)).fetchone()
         rest_days=sorted(preferences["rest_days"]) if preferences else get_rest_days(c,user_id)
         today_weekday=c.execute("SELECT extract(dow from current_date)::int weekday").fetchone()["weekday"]
+        today_is_rest_day=today_weekday in rest_days
         weekly=c.execute("""SELECT greatest(0,least(250,
             (SELECT coalesce(sum(exp_amount),0) FROM exp_records WHERE user_id=%s
               AND activity_date>=date_trunc('week',current_date)::date AND activity_date<date_trunc('week',current_date)::date+7)
@@ -52,15 +53,16 @@ def dashboard(user_id, conn=None):
         period=activity_period(workout["start_time"])
         if period and by[period]["duration"]==0:
             by[period]["duration"]=workout["duration"]
-    for period in periods:
-        by[period["activity_period"]]={"exp":period["exp_amount"],"duration":period["duration"]}
+    if not today_is_rest_day:
+        for period in periods:
+            by[period["activity_period"]]={"exp":period["exp_amount"],"duration":period["duration"]}
     rank=next((r["rank"] for r in ranks if r["user_id"]==user_id),None)
     return {"name":user["display_name"],"streak":streak,"streak_freezes":freezes,
         "streak_freeze_active":bool(freeze_row and freeze_row["used"] and not today_workouts),
         "rest_days":rest_days,"rest_days_change_available":not bool(preferences and preferences["rest_days_changed"]),
-        "today_is_rest_day":today_weekday in rest_days,
+        "today_is_rest_day":today_is_rest_day,
         "weekly_exp":int(weekly["total"]),"exam_week":exam_week,
-        "today":today["exp"],"total":total["exp"],
+        "today":0 if today_is_rest_day else today["exp"],"total":total["exp"],
         "morning":by["morning"]["exp"],"morning_duration":by["morning"]["duration"],
         "evening":by["evening"]["exp"],"evening_duration":by["evening"]["duration"],"rank":rank}
 

@@ -1,5 +1,6 @@
 from datetime import time, timedelta
 import config
+from onemorerep.services.schedule_service import is_rest_day
 
 def _time(value):
     return time.fromisoformat(value) if isinstance(value, str) else value
@@ -26,6 +27,7 @@ def get_daily_exp(records):
     return min(50, sum(int(r["exp_amount"] if isinstance(r, dict) else r) for r in records))
 
 def award_exp(conn, user_id, workout_id, workout_date, start_time, duration):
+    if is_rest_day(conn, user_id, workout_date): return 0
     period,amount=_period_award(duration,start_time)
     if not amount: return 0
     # Serialize point awards for one account so simultaneous sessions cannot pass the weekly cap.

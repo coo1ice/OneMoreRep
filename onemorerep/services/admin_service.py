@@ -4,6 +4,7 @@ from onemorerep.services.media_service import get_authorized_image, remove_store
 from onemorerep.services.exp_service import activity_period, calculate_exp
 from onemorerep.services.streak_service import update_streak
 from onemorerep.services.achievement_service import sync_achievements
+from onemorerep.services.schedule_service import get_rest_days
 
 _USER_SUMMARY = """SELECT u.id,u.username,u.display_name,u.role,u.created_at,
     coalesce((SELECT sum(e.exp_amount) FROM exp_records e WHERE e.user_id=u.id),0) +
@@ -264,8 +265,11 @@ def delete_workout(user_id,workout_id):
         conn.execute("DELETE FROM workouts WHERE id=%s",(workout_id,))
         conn.execute("DELETE FROM exp_records WHERE user_id=%s",(user_id,))
         rows=conn.execute("SELECT id,workout_date,start_time,duration FROM workouts WHERE user_id=%s ORDER BY workout_date,start_time,id",(user_id,)).fetchall()
+        rest_days=set(get_rest_days(conn,user_id))
         awarded=set()
         for row in rows:
+            if (row["workout_date"].weekday()+1)%7 in rest_days:
+                continue
             period=activity_period(row["start_time"])
             amount=calculate_exp(row["duration"],row["start_time"])
             slot=(row["workout_date"],period)

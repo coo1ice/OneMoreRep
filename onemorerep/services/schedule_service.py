@@ -8,6 +8,11 @@ def get_rest_days(conn, user_id):
     return sorted(row["rest_days"]) if row else DEFAULT_REST_DAYS.copy()
 
 
+def is_rest_day(conn, user_id, day):
+    # Python weekdays start Monday; PostgreSQL rest-day numbers start Sunday.
+    return (day.weekday() + 1) % 7 in get_rest_days(conn, user_id)
+
+
 def save_rest_days(user_id, days):
     days = sorted(set(int(day) for day in days))
     if len(days) != 2 or any(day < 0 or day > 6 for day in days):
