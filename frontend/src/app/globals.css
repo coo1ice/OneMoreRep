@@ -273,7 +273,7 @@ tbody tr:hover,.current-user-row{background:#22272E}
   .stats-grid>.metric-card:nth-last-child(-n+2){border-bottom:0}
 }
 .metric-icon.gray{background:var(--soft);color:#828b96;border-color:var(--border)}
-.rest-days-setting{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px 16px;padding:2px 2px 16px;margin:-2px 0 16px;border-bottom:1px solid var(--border)}
+.rest-days-setting{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px 16px;padding:2px 2px 0;margin:-2px 0 0}
 .rest-days-label{grid-column:1/-1;display:grid;gap:4px}.rest-days-label b{font-size:11px}.rest-days-label small,.rest-days-save small{font-size:9px;color:var(--muted)}
 .rest-day-controls{display:flex;gap:7px;flex-wrap:wrap}.rest-day-bubble{display:flex;align-items:center;gap:5px;min-height:34px;padding:0 9px;border:1px solid var(--border);border-radius:99px;background:var(--soft);color:var(--muted);font-size:9px;font-weight:700;transition:.15s ease;cursor:pointer}.rest-day-bubble svg{color:var(--orange,#FF7A00)}.rest-day-bubble:hover{border-color:var(--orange,#FF7A00)}.rest-day-bubble.rest-day-selected{background:#292d32;color:#a1a7ae;border-color:#4a5057}.rest-day-bubble.rest-day-selected svg{color:#858c94}
 .rest-days-save{display:flex;align-items:center;justify-content:flex-end;gap:8px}.rest-days-save .small-button{min-height:34px;padding-inline:16px}
