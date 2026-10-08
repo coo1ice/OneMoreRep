@@ -4,13 +4,11 @@ import { Dashboard, FeedPost, FriendRequest, Workout } from '@/types';
 import type { View } from '@/components/views/types';
 import { initials, PageHeading, MetricCard, EmptyState, durationLabel, niceDate } from '@/components/views/shared';
 import { FeedCard } from '@/components/views/feed';
-export function DashboardView({ data, workouts, posts, friendRequests, userId, onDeletePost, onRespondFriend, onNavigate, onSaveRestDays }: { data:Dashboard|null; workouts:Workout[]; posts:FeedPost[]; friendRequests:FriendRequest[]; userId:number; onDeletePost:(id:number)=>void; onRespondFriend:(id:number,accept:boolean)=>Promise<void>; onNavigate:(v:View)=>void; onSaveRestDays:(days:number[])=>Promise<void> }) {
+export function DashboardView({ data, workouts, posts, friendRequests, userId, onDeletePost, onRespondFriend, onNavigate }: { data:Dashboard|null; workouts:Workout[]; posts:FeedPost[]; friendRequests:FriendRequest[]; userId:number; onDeletePost:(id:number)=>void; onRespondFriend:(id:number,accept:boolean)=>Promise<void>; onNavigate:(v:View)=>void }) {
   const current = data?.streak?.current_streak ?? 0;
-  const restDays = data?.rest_days ?? [0,3];
   return <><PageHeading title="Dashboard" action={<button className="primary-button" onClick={() => onNavigate('activity')}><Plus size={17} /> Log activity</button>} />
     {data?.exam_week&&<ExamWeekNotice week={data.exam_week}/>}
     <section className="metric-grid"><MetricCard icon={Flame} label="Current streak" value={`${current} days`} tone={data?.today_is_rest_day?'gray':data?.streak_freeze_active?'cyan':'orange'} /><MetricCard icon={Sparkles} label="Total EXP" value={(data?.total ?? 0).toLocaleString()} tone="green" /><MetricCard icon={Trophy} label="Today’s EXP" value={`${data?.today ?? 0} / 50`} /><MetricCard icon={Users} label="Friends rank" value={data?.rank ? `#${data.rank}` : '—'} tone="blue" /></section>
-    <RestDayPicker selected={restDays} onSave={onSaveRestDays}/>
     <div className="weekly-exp-meter"><span>Weekly EXP</span><strong>{data?.weekly_exp??0} / 250</strong><div><i style={{width:`${Math.min(100,((data?.weekly_exp??0)/250)*100)}%`}}/></div></div>
     {friendRequests.length>0&&<DashboardFriendRequests requests={friendRequests} onRespond={onRespondFriend} onViewFriends={()=>onNavigate('friends')}/>}
     <div className="dashboard-grid"><section className="panel today-panel"><div className="panel-heading"><div><span className="panel-kicker">TODAY</span><h2>Your daily check-in</h2></div><div className="today-header-meta"><span className="freeze-count" title="Streak Freeze inventory"><IceSymbol/><b>{data?.streak_freezes ?? 0}</b></span></div></div><PeriodStatus icon="🌅" label="Morning" points={30} amount={data?.morning ?? 0} duration={data?.morning_duration ?? 0} /><PeriodStatus icon="🌆" label="Evening" points={20} amount={data?.evening ?? 0} duration={data?.evening_duration ?? 0} /><div className="daily-footnote"><ShieldCheck size={15} /> One qualifying session per period · 50 EXP maximum per day</div></section>
@@ -20,7 +18,7 @@ export function DashboardView({ data, workouts, posts, friendRequests, userId, o
 }
 
 const weekDays=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-function RestDayPicker({selected,onSave}:{selected:number[];onSave:(days:number[])=>Promise<void>}){
+export function RestDayPicker({selected,onSave}:{selected:number[];onSave:(days:number[])=>Promise<void>}){
   const [draft,setDraft]=useState(selected);const [saving,setSaving]=useState(false);const [error,setError]=useState('');
   useEffect(()=>setDraft(selected),[selected]);
   const unchanged=draft.length===selected.length&&draft.every(day=>selected.includes(day));

@@ -194,7 +194,7 @@ export function OneMoreRepApp() {
           {error && <div className="error-banner">{error}<button onClick={() => setError('')} aria-label="Dismiss"><X size={15} /></button></div>}
           {busy && <div className="loading-line"><LoaderCircle size={16} className="spin" /> Loading your activity…</div>}
           <div key={view} className="view-transition">
-            {view === 'dashboard' && <DashboardView data={dashboard} workouts={workouts} posts={posts.slice(0, 3)} friendRequests={friendList?.incoming??[]} userId={user.id} onDeletePost={deleteOwnPost} onRespondFriend={respondToFriendRequest} onNavigate={selectView} onSaveRestDays={async(days)=>{await api.saveRestDays(days);patchData({dashboard:await api.dashboard()});setNotice('Rest days updated.');}} />}
+            {view === 'dashboard' && <DashboardView data={dashboard} workouts={workouts} posts={posts.slice(0, 3)} friendRequests={friendList?.incoming??[]} userId={user.id} onDeletePost={deleteOwnPost} onRespondFriend={respondToFriendRequest} onNavigate={selectView} />}
             {view === 'feed' && <FeedView posts={posts} workouts={workouts} achievements={achievements} userId={user.id} onDeletePost={deleteOwnPost} onShare={async (form) => { const result = await api.share(form); setNotice('Shared with your friends.'); await loadView('feed'); return result.id; }} />}
             {view === 'activity' && <ActivityView onSave={async (payload, photo) => { const result = await api.createWorkout(payload, photo); setNotice(`Activity saved · ${durationLabel(result.duration_seconds)} · +${result.exp_earned} EXP`); await loadView('activity'); }} />}
             {view === 'progress' && <ProgressView reports={progressReports} onDelete={deleteOwnProgress} onSave={async (form) => { await api.saveProgress(form); setNotice('Progress report saved to your private records.'); await loadView('progress'); }} />}
@@ -203,7 +203,7 @@ export function OneMoreRepApp() {
             {view === 'exp' && <ExpView rows={expRows} />}
             {view === 'leaderboard' && <LeaderboardView rows={leaderboard} groups={groups} currentId={user.id} onSelectGroup={async(id)=>{setBusy(true);setError('');try{patchData({leaderboard:await api.leaderboard(id)});}catch(e){setError(e instanceof Error?e.message:'Could not load leaderboard.');}finally{setBusy(false);}}} />}
             {view === 'statistics' && <StatisticsView data={stats} />}
-            {view === 'profile' && <ProfileView user={user} stats={stats} achievements={achievements} onSignOut={signOut} />}
+            {view === 'profile' && <ProfileView user={user} stats={stats} achievements={achievements} dashboard={dashboard} onSaveRestDays={async(days)=>{await api.saveRestDays(days);patchData({dashboard:await api.dashboard()});setNotice('Rest days updated.');}} onSignOut={signOut} />}
             {view === 'admin' && user.role === 'admin' && <AdminView users={adminUsers} actorId={user.id} onLoadUser={loadAdminUser} onReloadUsers={reloadAdminUsers} onAdjustLeaderboard={async(id,changes,reason)=>{await api.adminAdjustLeaderboard(id,changes,reason);setNotice('Leaderboard values updated.');}} />}
           </div>
         </main>
