@@ -31,6 +31,7 @@ export const api = {
   adminDeleteExamWeek: (id:number) => request<{deleted:boolean}>(`/api/admin/exam-weeks/${id}`, {method:"DELETE"}),
   adminReport: (id: number) => request<AdminReport>(`/api/admin/users/${id}`),
   adminUpdateMember: (id:number, display_name:string) => request(`/api/admin/users/${id}`, { method:"PUT", body:JSON.stringify({display_name}) }),
+  adminSetRestDays: (id:number,rest_days:number[]) => request<{rest_days:number[]}>(`/api/admin/users/${id}/rest-days`, {method:"PUT",body:JSON.stringify({rest_days})}),
   adminAdjustLeaderboard: (id:number, changes:LeaderboardChanges, reason:string) => request<Record<string,number>>(`/api/admin/users/${id}/exp-adjustments`, { method:"POST", body:JSON.stringify({...changes,reason}) }),
   adminAdjustStreakFreezes: (id:number, quantity:number, reason:string) => request<{previous_quantity:number;quantity:number}>(`/api/admin/users/${id}/streak-freezes`, { method:"PUT", body:JSON.stringify({quantity,reason}) }),
   adminUpdateWorkout: (userId:number,id:number,payload:unknown) => request(`/api/admin/users/${userId}/workouts/${id}`, { method:"PUT", body:JSON.stringify(payload) }),

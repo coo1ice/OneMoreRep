@@ -121,6 +121,7 @@ class AdminStreakFreezeUpdate(BaseModel):
 class RestDaysUpdate(BaseModel):
     rest_days:list[int]=Field(min_length=2,max_length=2)
 
+
 class ExamWeekIn(BaseModel):
     label:str=Field(min_length=1,max_length=80)
     start_date:date
@@ -399,6 +400,17 @@ def update_rest_days(payload:RestDaysUpdate,user:Annotated[dict,Depends(current_
         result=schedule_service.save_rest_days(user["id"],payload.rest_days)
     except ValueError as exc:
         raise HTTPException(status_code=422,detail=str(exc)) from exc
+    return {"rest_days":result}
+
+
+@app.put("/api/admin/users/{user_id}/rest-days")
+def admin_update_rest_days(user_id:int,payload:RestDaysUpdate,_admin:Annotated[dict,Depends(admin_user)]):
+    try:
+        result=schedule_service.admin_set_rest_days(user_id,payload.rest_days)
+    except ValueError as exc:
+        raise HTTPException(status_code=422,detail=str(exc)) from exc
+    if result is None:
+        raise HTTPException(status_code=404,detail="Account not found.")
     return {"rest_days":result}
 
 

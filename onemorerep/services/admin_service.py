@@ -38,6 +38,8 @@ def user_report(user_id):
         user=conn.execute(_USER_SUMMARY + " WHERE u.id=%s",(user_id,)).fetchone()
         if not user:
             return None
+        preferences=conn.execute("SELECT rest_days FROM user_preferences WHERE user_id=%s",(user_id,)).fetchone()
+        rest_days=sorted(preferences["rest_days"]) if preferences else [0,3]
         workouts=conn.execute("""SELECT w.id,w.workout_type,w.workout_date,w.start_time,w.end_time,w.duration,w.notes,
             e.exp_amount,s.sport_name,(wi.workout_id IS NOT NULL) has_image
             FROM workouts w LEFT JOIN exp_records e ON e.workout_id=w.id
@@ -85,7 +87,7 @@ def user_report(user_id):
         row["image_url"]=f"/api/admin/users/{user_id}/progress/{row['id']}/image" if row.pop("has_image") else None
     for row in posts:
         row["image_url"]=f"/api/admin/users/{user_id}/posts/{row['id']}/image" if row.pop("has_image") else None
-    return {"user":user,"workouts":workouts,"progress_reports":progress,"posts":posts,
+    return {"user":user,"rest_days":rest_days,"workouts":workouts,"progress_reports":progress,"posts":posts,
         "comments":comments,"likes":likes,"exp_adjustments":exp_adjustments,
         "streak_freezes":freeze_inventory["quantity"] if freeze_inventory else 0,
         "inventory_adjustments":inventory_adjustments}

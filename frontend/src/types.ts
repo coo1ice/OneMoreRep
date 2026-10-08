@@ -3,6 +3,7 @@ export type AdminAccount = User & { created_at: string; total_exp:number; weekly
 export type LeaderboardChanges = {amount:number;weekly_amount:number;monthly_amount:number;current_streak_delta:number;longest_streak_delta:number;workout_delta:number};
 export type AdminReport = {
   user: AdminAccount;
+  rest_days:number[];
   exp_adjustments:Array<LeaderboardChanges & {reason:string;admin_username:string;created_at:string}>;
   streak_freezes:number;
   inventory_adjustments:Array<{previous_quantity:number;quantity:number;reason:string;admin_username:string;created_at:string}>;

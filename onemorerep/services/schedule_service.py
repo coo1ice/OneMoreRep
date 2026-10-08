@@ -26,6 +26,18 @@ def save_rest_days(user_id, days):
     return sorted(saved["rest_days"])
 
 
+def admin_set_rest_days(user_id, days):
+    days = sorted(set(int(day) for day in days))
+    if len(days) != 2 or any(day < 0 or day > 6 for day in days):
+        raise ValueError("Choose exactly two rest days.")
+    with transaction() as conn:
+        if not conn.execute("SELECT id FROM users WHERE id=%s", (user_id,)).fetchone():
+            return None
+        conn.execute("""INSERT INTO user_preferences(user_id,rest_days) VALUES(%s,%s)
+            ON CONFLICT(user_id) DO UPDATE SET rest_days=EXCLUDED.rest_days""", (user_id, days))
+    return days
+
+
 def exam_week_list(conn, include_past=False):
     condition = "" if include_past else "WHERE end_date>=current_date"
     return conn.execute(f"""SELECT id,label,start_date,end_date,admin_username,created_at
