@@ -17,6 +17,7 @@ export type Dashboard = {
   streak_freezes: number;
   streak_freeze_active: boolean;
   rest_days:number[];
+  rest_days_change_available:boolean;
   today_is_rest_day:boolean;
   weekly_exp:number;
   exam_week:Pick<ExamWeek,'id'|'label'|'start_date'|'end_date'>|null;

@@ -160,6 +160,7 @@ def initialize_schema():
         """CREATE TABLE IF NOT EXISTS user_preferences (
             user_id BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
             rest_days INTEGER[] NOT NULL DEFAULT ARRAY[0,3]::integer[],
+            rest_days_changed BOOLEAN NOT NULL DEFAULT FALSE,
             CHECK(cardinality(rest_days)=2 AND rest_days[1]<>rest_days[2]
               AND rest_days <@ ARRAY[0,1,2,3,4,5,6]::integer[])
         )""",
@@ -203,6 +204,7 @@ def initialize_schema():
     with transaction() as conn:
         for sql in statements:
             conn.execute(sql)
+        conn.execute("ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS rest_days_changed BOOLEAN NOT NULL DEFAULT FALSE")
         for column in ("weekly_amount", "monthly_amount", "current_streak_delta", "longest_streak_delta", "workout_delta"):
             conn.execute(f"ALTER TABLE exp_adjustments ADD COLUMN IF NOT EXISTS {column} INTEGER NOT NULL DEFAULT 0")
         conn.execute("ALTER TABLE exp_adjustments DROP CONSTRAINT IF EXISTS exp_adjustments_amount_check")

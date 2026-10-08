@@ -15,9 +15,15 @@ def save_rest_days(user_id, days):
     with transaction() as conn:
         if not conn.execute("SELECT id FROM users WHERE id=%s", (user_id,)).fetchone():
             return None
-        conn.execute("""INSERT INTO user_preferences(user_id,rest_days) VALUES(%s,%s)
-            ON CONFLICT(user_id) DO UPDATE SET rest_days=EXCLUDED.rest_days""", (user_id, days))
-    return days
+        saved = conn.execute("""INSERT INTO user_preferences(user_id,rest_days,rest_days_changed)
+            VALUES(%s,%s,%s)
+            ON CONFLICT(user_id) DO UPDATE SET rest_days=EXCLUDED.rest_days,
+              rest_days_changed=(user_preferences.rest_days IS DISTINCT FROM EXCLUDED.rest_days)
+            WHERE user_preferences.rest_days_changed=FALSE
+            RETURNING rest_days,rest_days_changed""", (user_id, days, days != DEFAULT_REST_DAYS)).fetchone()
+        if saved is None:
+            raise ValueError("You have already used your one rest-day change.")
+    return sorted(saved["rest_days"])
 
 
 def exam_week_list(conn, include_past=False):
