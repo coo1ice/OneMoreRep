@@ -1,4 +1,5 @@
 from datetime import timedelta
+from onemorerep.services.schedule_service import get_rest_days
 
 STREAK_FREEZE = "Streak Freeze"
 MONTHLY_FREEZES = 2
@@ -10,6 +11,7 @@ def update_streak(conn, user_id, activity_date=None):
         "SELECT current_date today,date_trunc('month',current_date)::date month_start"
     ).fetchone()
     today, month_start = today_row["today"], today_row["month_start"]
+    rest_days = set(get_rest_days(conn, user_id))
 
     conn.execute(
         """INSERT INTO inventory(user_id,item_name,quantity,last_monthly_grant)
@@ -52,6 +54,10 @@ def update_streak(conn, user_id, activity_date=None):
         (user_id,),
     ).fetchone() is not None
     target = today if has_today_activity else today - timedelta(days=1)
+    exam_ranges = conn.execute(
+        "SELECT start_date,end_date FROM exam_weeks WHERE start_date<=%s AND end_date>=%s",
+        (target, cursor + timedelta(days=1)),
+    ).fetchall()
     workout_days = {
         row["activity_date"]
         for row in conn.execute(
@@ -63,6 +69,9 @@ def update_streak(conn, user_id, activity_date=None):
 
     while cursor < target:
         cursor += timedelta(days=1)
+        weekday = (cursor.weekday() + 1) % 7
+        if weekday in rest_days or any(item["start_date"] <= cursor <= item["end_date"] for item in exam_ranges):
+            continue
         if cursor in workout_days:
             current += 1
             longest = max(longest, current)

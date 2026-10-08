@@ -1,4 +1,4 @@
-import type { Achievement, AdminAccount, AdminReport, Dashboard, ExpRecord, FeedComment, FeedPost, FriendGroup, FriendList, LeaderboardChanges, LeaderboardRow, ProgressReport, Statistics, User, Workout, WorkoutDetail } from "@/types";
+import type { Achievement, AdminAccount, AdminReport, Dashboard, ExamWeek, ExpRecord, FeedComment, FeedPost, FriendGroup, FriendList, LeaderboardChanges, LeaderboardRow, ProgressReport, Statistics, User, Workout, WorkoutDetail } from "@/types";
 
 const configuredApiBase = process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/+$/, "");
 const pointsToThisComputer = /^https?:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?$/i.test(configuredApiBase || "");
@@ -26,6 +26,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export const api = {
   bootstrap: () => request<{user:User;dashboard:Dashboard;feed:FeedPost[];workouts:Workout[]}>("/api/bootstrap"),
   adminUsers: () => request<AdminAccount[]>("/api/admin/users"),
+  adminExamWeeks: () => request<ExamWeek[]>("/api/admin/exam-weeks"),
+  adminCreateExamWeek: (week:Pick<ExamWeek,"label"|"start_date"|"end_date">) => request<ExamWeek>("/api/admin/exam-weeks", {method:"POST",body:JSON.stringify(week)}),
+  adminDeleteExamWeek: (id:number) => request<{deleted:boolean}>(`/api/admin/exam-weeks/${id}`, {method:"DELETE"}),
   adminReport: (id: number) => request<AdminReport>(`/api/admin/users/${id}`),
   adminUpdateMember: (id:number, display_name:string) => request(`/api/admin/users/${id}`, { method:"PUT", body:JSON.stringify({display_name}) }),
   adminAdjustLeaderboard: (id:number, changes:LeaderboardChanges, reason:string) => request<Record<string,number>>(`/api/admin/users/${id}/exp-adjustments`, { method:"POST", body:JSON.stringify({...changes,reason}) }),
@@ -42,6 +45,7 @@ export const api = {
   register: (username: string, display_name: string, password: string) => request<User>("/api/auth/register", { method: "POST", body: JSON.stringify({ username, display_name, password }) }),
   logout: () => request<void>("/api/auth/logout", { method: "POST" }),
   dashboard: () => request<Dashboard>("/api/dashboard"),
+  saveRestDays: (rest_days:number[]) => request<{rest_days:number[]}>("/api/preferences/rest-days", {method:"PUT",body:JSON.stringify({rest_days})}),
   workouts: () => request<Workout[]>("/api/activities"),
   deleteWorkout: (id:number) => request<{deleted:boolean}>(`/api/activities/${id}`, { method:"DELETE" }),
   activityDetail: (id: number) => request<WorkoutDetail>(`/api/activities/${id}`),

@@ -13,6 +13,7 @@ def register(username,password,display_name):
         with transaction() as conn:
             row=conn.execute("INSERT INTO users(username,password_hash,display_name) VALUES(%s,%s,%s) RETURNING id",(username,hashed,display_name)).fetchone()
             conn.execute("INSERT INTO streaks(user_id,current_streak,longest_streak,last_evaluated_date) VALUES(%s,0,0,current_date-1)",(row["id"],))
+            conn.execute("INSERT INTO user_preferences(user_id) VALUES(%s) ON CONFLICT(user_id) DO NOTHING",(row["id"],))
             conn.execute("""INSERT INTO inventory(user_id,item_name,quantity,last_monthly_grant)
                 VALUES(%s,'Streak Freeze',2,date_trunc('month',current_date)::date)""",(row["id"],))
             return row["id"]

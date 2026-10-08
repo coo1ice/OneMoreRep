@@ -55,7 +55,7 @@ def initialize_schema():
             id BIGSERIAL PRIMARY KEY, user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
             workout_id BIGINT NOT NULL REFERENCES workouts(id) ON DELETE CASCADE,
             activity_date DATE NOT NULL, activity_period TEXT NOT NULL CHECK(activity_period IN ('morning','evening')),
-            exp_amount INTEGER NOT NULL CHECK(exp_amount IN (20,30)), earned_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+            exp_amount INTEGER NOT NULL CHECK(exp_amount BETWEEN 1 AND 50), earned_at TIMESTAMPTZ NOT NULL DEFAULT now(),
             UNIQUE(user_id, activity_date, activity_period), UNIQUE(workout_id)
         )""",
         """CREATE TABLE IF NOT EXISTS exp_adjustments (
@@ -157,6 +157,22 @@ def initialize_schema():
             reason TEXT NOT NULL CHECK(length(reason) BETWEEN 1 AND 250),
             created_at TIMESTAMPTZ NOT NULL DEFAULT now()
         )""",
+        """CREATE TABLE IF NOT EXISTS user_preferences (
+            user_id BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+            rest_days INTEGER[] NOT NULL DEFAULT ARRAY[0,3]::integer[],
+            CHECK(cardinality(rest_days)=2 AND rest_days[1]<>rest_days[2]
+              AND rest_days <@ ARRAY[0,1,2,3,4,5,6]::integer[])
+        )""",
+        """CREATE TABLE IF NOT EXISTS exam_weeks (
+            id BIGSERIAL PRIMARY KEY,
+            start_date DATE NOT NULL,
+            end_date DATE NOT NULL,
+            label TEXT NOT NULL CHECK(length(label) BETWEEN 1 AND 80),
+            created_by BIGINT REFERENCES users(id) ON DELETE SET NULL,
+            admin_username TEXT NOT NULL,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+            CHECK(end_date>=start_date)
+        )""",
     ]
     with transaction() as conn:
         rows = conn.execute("SELECT table_name FROM information_schema.tables WHERE table_schema=current_schema() AND table_type='BASE TABLE'").fetchall()
@@ -207,10 +223,20 @@ def initialize_schema():
         conn.execute("ALTER TABLE workouts ADD COLUMN IF NOT EXISTS streak_eligible BOOLEAN NOT NULL DEFAULT TRUE")
         conn.execute("ALTER TABLE streaks ADD COLUMN IF NOT EXISTS last_evaluated_date DATE")
         conn.execute("ALTER TABLE streaks ADD COLUMN IF NOT EXISTS last_freeze_date DATE")
+        conn.execute("""DO $$ BEGIN
+            IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname='exp_records_exp_amount_check'
+              AND pg_get_constraintdef(oid) LIKE '%exp_amount >= 1%'
+              AND pg_get_constraintdef(oid) LIKE '%exp_amount <= 50%') THEN
+              ALTER TABLE exp_records DROP CONSTRAINT IF EXISTS exp_records_exp_amount_check;
+              ALTER TABLE exp_records ADD CONSTRAINT exp_records_exp_amount_check CHECK(exp_amount BETWEEN 1 AND 50);
+            END IF;
+        END $$""")
         conn.execute("UPDATE streaks SET last_evaluated_date=coalesce(last_workout_date,current_date-1) WHERE last_evaluated_date IS NULL")
         conn.execute("""INSERT INTO inventory(user_id,item_name,quantity,last_monthly_grant)
             SELECT id,'Streak Freeze',2,date_trunc('month',current_date)::date FROM users
             ON CONFLICT(user_id,item_name) DO NOTHING""")
+        conn.execute("""INSERT INTO user_preferences(user_id) SELECT id FROM users
+            ON CONFLICT(user_id) DO NOTHING""")
         conn.execute("""DO $$ BEGIN
             IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname='users_role_check') THEN
               ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN ('user','admin'));

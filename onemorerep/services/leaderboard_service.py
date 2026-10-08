@@ -13,7 +13,8 @@ def leaderboard(conn, user_id, group_id=None):
         SELECT user_id,created_at,amount,weekly_amount,monthly_amount FROM exp_adjustments
       ), exp_totals AS (
         SELECT user_id,sum(exp_amount) total_exp,
-          sum(exp_amount+weekly_amount) FILTER(WHERE earned_at::date>=current_date-6) weekly_exp,
+          greatest(0,least(250,coalesce(sum(exp_amount+weekly_amount) FILTER(WHERE earned_at::date>=date_trunc('week',current_date)::date
+            AND earned_at::date<date_trunc('week',current_date)::date+7),0))) weekly_exp,
           sum(exp_amount+monthly_amount) FILTER(WHERE date_trunc('month',earned_at)=date_trunc('month',current_timestamp)) monthly_exp
         FROM exp_rows GROUP BY user_id
       ), workout_totals AS (

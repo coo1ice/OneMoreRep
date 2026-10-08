@@ -2,6 +2,7 @@ from contextlib import nullcontext
 from onemorerep.database import connect
 from onemorerep.services.exp_service import activity_period
 from onemorerep.services.streak_service import available_streak_freezes, update_streak
+from onemorerep.services.schedule_service import get_rest_days
 
 def dashboard(user_id, conn=None):
     with (connect() if conn is None else nullcontext(conn)) as c:
@@ -11,6 +12,15 @@ def dashboard(user_id, conn=None):
             (user_id,),
         ).fetchone()
         user=c.execute("SELECT display_name FROM users WHERE id=%s",(user_id,)).fetchone()
+        rest_days=get_rest_days(c,user_id)
+        today_weekday=c.execute("SELECT extract(dow from current_date)::int weekday").fetchone()["weekday"]
+        weekly=c.execute("""SELECT greatest(0,least(250,
+            (SELECT coalesce(sum(exp_amount),0) FROM exp_records WHERE user_id=%s
+              AND activity_date>=date_trunc('week',current_date)::date AND activity_date<date_trunc('week',current_date)::date+7)
+            +(SELECT coalesce(sum(amount+weekly_amount),0) FROM exp_adjustments WHERE user_id=%s
+              AND created_at::date>=date_trunc('week',current_date)::date))) total""",(user_id,user_id)).fetchone()
+        exam_week=c.execute("""SELECT id,label,start_date,end_date FROM exam_weeks
+            WHERE end_date>=current_date ORDER BY start_date,id LIMIT 1""").fetchone()
         streak=c.execute("""SELECT coalesce(s.current_streak,0)+
             coalesce(x.current_streak_delta,0) current_streak,
             coalesce(s.longest_streak,0)+coalesce(x.longest_streak_delta,0) longest_streak,s.last_workout_date
@@ -46,6 +56,8 @@ def dashboard(user_id, conn=None):
     rank=next((r["rank"] for r in ranks if r["user_id"]==user_id),None)
     return {"name":user["display_name"],"streak":streak,"streak_freezes":freezes,
         "streak_freeze_active":bool(freeze_row and freeze_row["used"] and not today_workouts),
+        "rest_days":rest_days,"today_is_rest_day":today_weekday in rest_days,
+        "weekly_exp":int(weekly["total"]),"exam_week":exam_week,
         "today":today["exp"],"total":total["exp"],
         "morning":by["morning"]["exp"],"morning_duration":by["morning"]["duration"],
         "evening":by["evening"]["exp"],"evening_duration":by["evening"]["duration"],"rank":rank}

@@ -14,7 +14,7 @@ import psycopg
 import config
 from onemorerep import auth
 from onemorerep.database import connect, initialize_schema, transaction
-from onemorerep.services import achievement_service, admin_service, friend_group_service, friend_service, leaderboard_service, media_service, report_service
+from onemorerep.services import achievement_service, admin_service, friend_group_service, friend_service, leaderboard_service, media_service, report_service, schedule_service
 from onemorerep.services.web_service import (
     add_post_comment, change_post_like, create_feed_post, end_session, get_feed,
     get_feed_image, list_post_comments, new_session, session_user, delete_own_comment,
@@ -40,7 +40,7 @@ async def lifespan(_app):
 
 app=FastAPI(title="OneMoreRep API",version="1.0.0",lifespan=lifespan)
 app.add_middleware(CORSMiddleware,allow_origins=config.CORS_ORIGINS,
-                   allow_credentials=True,allow_methods=["GET","POST","DELETE","OPTIONS"],
+                   allow_credentials=True,allow_methods=["GET","POST","PUT","DELETE","OPTIONS"],
                    allow_headers=["Content-Type"])
 
 
@@ -117,6 +117,14 @@ class AdminExpAdjustmentIn(BaseModel):
 class AdminStreakFreezeUpdate(BaseModel):
     quantity:int=Field(ge=0,le=100_000)
     reason:str=Field(min_length=1,max_length=250)
+
+class RestDaysUpdate(BaseModel):
+    rest_days:list[int]=Field(min_length=2,max_length=2)
+
+class ExamWeekIn(BaseModel):
+    label:str=Field(min_length=1,max_length=80)
+    start_date:date
+    end_date:date
 
 class AdminProgressUpdate(BaseModel):
     notes:str=Field(default="",max_length=1000)
@@ -245,6 +253,27 @@ def bootstrap(request:Request):
 def admin_users(_admin:Annotated[dict,Depends(admin_user)]):
     return admin_service.list_users()
 
+@app.get("/api/admin/exam-weeks")
+def admin_exam_weeks(_admin:Annotated[dict,Depends(admin_user)]):
+    with connect() as conn:
+        return schedule_service.exam_week_list(conn,include_past=True)
+
+
+@app.post("/api/admin/exam-weeks",status_code=201)
+def create_exam_week(payload:ExamWeekIn,admin:Annotated[dict,Depends(admin_user)]):
+    try:
+        result=schedule_service.add_exam_week(admin["id"],admin["username"],payload.label,payload.start_date,payload.end_date)
+    except ValueError as exc:
+        raise HTTPException(status_code=422,detail=str(exc)) from exc
+    return result
+
+
+@app.delete("/api/admin/exam-weeks/{week_id}")
+def remove_exam_week(week_id:int,_admin:Annotated[dict,Depends(admin_user)]):
+    if not schedule_service.delete_exam_week(week_id):
+        raise HTTPException(status_code=404,detail="Exam week not found.")
+    return {"deleted":True}
+
 
 @app.get("/api/admin/users/{user_id}")
 def admin_user_report(user_id:int,_admin:Annotated[dict,Depends(admin_user)]):
@@ -363,6 +392,14 @@ def admin_post_image(user_id:int,post_id:int,_admin:Annotated[dict,Depends(admin
 @app.get("/api/dashboard")
 def dashboard(user:Annotated[dict,Depends(current_user)]):
     return report_service.dashboard(user["id"])
+
+@app.put("/api/preferences/rest-days")
+def update_rest_days(payload:RestDaysUpdate,user:Annotated[dict,Depends(current_user)]):
+    try:
+        result=schedule_service.save_rest_days(user["id"],payload.rest_days)
+    except ValueError as exc:
+        raise HTTPException(status_code=422,detail=str(exc)) from exc
+    return {"rest_days":result}
 
 
 @app.get("/api/activities")

@@ -8,8 +8,10 @@ from onemorerep.services.achievement_service import sync_achievements
 _USER_SUMMARY = """SELECT u.id,u.username,u.display_name,u.role,u.created_at,
     coalesce((SELECT sum(e.exp_amount) FROM exp_records e WHERE e.user_id=u.id),0) +
       coalesce((SELECT sum(x.amount) FROM exp_adjustments x WHERE x.user_id=u.id),0) total_exp,
-    coalesce((SELECT sum(e.exp_amount) FROM exp_records e WHERE e.user_id=u.id AND e.activity_date>=current_date-6),0) +
-      coalesce((SELECT sum(x.amount+x.weekly_amount) FROM exp_adjustments x WHERE x.user_id=u.id AND x.created_at::date>=current_date-6),0) weekly_exp,
+    greatest(0,least(250,coalesce((SELECT sum(e.exp_amount) FROM exp_records e WHERE e.user_id=u.id
+      AND e.activity_date>=date_trunc('week',current_date)::date AND e.activity_date<date_trunc('week',current_date)::date+7),0) +
+      coalesce((SELECT sum(x.amount+x.weekly_amount) FROM exp_adjustments x WHERE x.user_id=u.id
+        AND x.created_at::date>=date_trunc('week',current_date)::date),0))) weekly_exp,
     coalesce((SELECT sum(e.exp_amount) FROM exp_records e WHERE e.user_id=u.id AND date_trunc('month',e.activity_date)=date_trunc('month',current_date)),0) +
       coalesce((SELECT sum(x.amount+x.monthly_amount) FROM exp_adjustments x WHERE x.user_id=u.id AND date_trunc('month',x.created_at)=date_trunc('month',current_timestamp)),0) monthly_exp,
     coalesce((SELECT s.current_streak FROM streaks s WHERE s.user_id=u.id),0) +
@@ -136,6 +138,8 @@ def adjust_exp(user_id,admin_id,admin_username,changes,reason):
             "workout_count":int(current["workout_count"])+changes["workout_delta"]}
         if min(updated.values())<0:
             raise ValueError("Leaderboard values cannot be reduced below zero.")
+        if updated["weekly_exp"]>250:
+            raise ValueError("Weekly EXP cannot exceed 250.")
         if updated["longest_streak"]<updated["current_streak"]:
             raise ValueError("Best streak cannot be lower than the current streak.")
         conn.execute("""INSERT INTO exp_adjustments(user_id,admin_user_id,admin_username,amount,weekly_amount,
