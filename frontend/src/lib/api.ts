@@ -4,7 +4,7 @@ const configuredApiBase = process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/+$/
 const pointsToThisComputer = /^https?:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?$/i.test(configuredApiBase || "");
 
 export const API_BASE = process.env.NODE_ENV === "development"
-  ? configuredApiBase || "http://127.0.0.1:8000"
+  ? configuredApiBase || ""
   : configuredApiBase && !pointsToThisComputer
     ? configuredApiBase
     : "";
