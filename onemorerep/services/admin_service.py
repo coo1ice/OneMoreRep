@@ -1,10 +1,10 @@
 """Role-protected account management and audit operations."""
+from datetime import timedelta
 from onemorerep.database import connect, transaction
 from onemorerep.services.media_service import get_authorized_image, remove_stored_image
 from onemorerep.services.exp_service import activity_period, calculate_exp
 from onemorerep.services.streak_service import update_streak
 from onemorerep.services.achievement_service import sync_achievements
-from onemorerep.services.schedule_service import get_rest_days
 
 _USER_SUMMARY = """SELECT u.id,u.username,u.display_name,u.role,u.created_at,
     coalesce((SELECT sum(e.exp_amount) FROM exp_records e WHERE e.user_id=u.id),0) +
@@ -265,18 +265,23 @@ def delete_workout(user_id,workout_id):
         conn.execute("DELETE FROM workouts WHERE id=%s",(workout_id,))
         conn.execute("DELETE FROM exp_records WHERE user_id=%s",(user_id,))
         rows=conn.execute("SELECT id,workout_date,start_time,duration FROM workouts WHERE user_id=%s ORDER BY workout_date,start_time,id",(user_id,)).fetchall()
-        rest_days=set(get_rest_days(conn,user_id))
+        adjustments=conn.execute("SELECT created_at::date activity_date,amount,weekly_amount FROM exp_adjustments WHERE user_id=%s",(user_id,)).fetchall()
+        weekly_totals={}
+        for item in adjustments:
+            week_start=item["activity_date"]-timedelta(days=item["activity_date"].weekday())
+            weekly_totals[week_start]=weekly_totals.get(week_start,0)+item["amount"]+item["weekly_amount"]
         awarded=set()
         for row in rows:
-            if (row["workout_date"].weekday()+1)%7 in rest_days:
-                continue
             period=activity_period(row["start_time"])
             amount=calculate_exp(row["duration"],row["start_time"])
             slot=(row["workout_date"],period)
+            week_start=row["workout_date"]-timedelta(days=row["workout_date"].weekday())
+            amount=min(amount,max(0,250-weekly_totals.get(week_start,0)))
             if amount and period and slot not in awarded:
                 conn.execute("INSERT INTO exp_records(user_id,workout_id,activity_date,activity_period,exp_amount) VALUES(%s,%s,%s,%s,%s)",
                     (user_id,row["id"],row["workout_date"],period,amount))
                 awarded.add(slot)
+                weekly_totals[week_start]=weekly_totals.get(week_start,0)+amount
         update_streak(conn,user_id)
         sync_achievements(conn,user_id)
     if image:
