@@ -97,14 +97,16 @@ def statistics(user_id):
         (SELECT coalesce(sum(workout_delta),0) FROM exp_adjustments WHERE user_id=%s) total_workouts,
         (SELECT count(*) FROM workouts WHERE user_id=%s AND workout_type='Strength') strength_workouts,
         (SELECT count(*) FROM workouts WHERE user_id=%s AND workout_type='Walking') walking_sessions,
+        (SELECT count(*) FROM workouts WHERE user_id=%s AND workout_type='Cycling') cycling_sessions,
         (SELECT count(*) FROM workouts WHERE user_id=%s AND workout_type='Sports') sports_sessions,
         coalesce((SELECT sum(reps) FROM exercises e JOIN workouts w ON w.id=e.workout_id WHERE w.user_id=%s),0) total_reps,
         coalesce((SELECT sum(sets) FROM exercises e JOIN workouts w ON w.id=e.workout_id WHERE w.user_id=%s),0) total_sets,
         coalesce((SELECT sum(weight*reps*sets) FROM exercises e JOIN workouts w ON w.id=e.workout_id WHERE w.user_id=%s),0) total_weight,
         coalesce((SELECT sum(distance) FROM walking x JOIN workouts w ON w.id=x.workout_id WHERE w.user_id=%s),0) total_distance,
+        coalesce((SELECT sum(distance) FROM cycling x JOIN workouts w ON w.id=x.workout_id WHERE w.user_id=%s),0) cycling_distance,
         coalesce((SELECT sum(steps) FROM walking x JOIN workouts w ON w.id=x.workout_id WHERE w.user_id=%s),0) total_steps,
         coalesce((SELECT longest_streak FROM streaks WHERE user_id=%s),0) +
         (SELECT coalesce(sum(longest_streak_delta),0) FROM exp_adjustments WHERE user_id=%s) longest_streak,
         coalesce((SELECT current_streak FROM streaks WHERE user_id=%s),0) +
         (SELECT coalesce(sum(current_streak_delta),0) FROM exp_adjustments WHERE user_id=%s) current_streak""",
-        (user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id)).fetchone()
+        (user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id)).fetchone()

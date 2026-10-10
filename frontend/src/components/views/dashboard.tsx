@@ -59,6 +59,6 @@ export function PeriodStatus({ icon, label, points, amount, duration, restDay=fa
 
 export function WorkoutRow({ workout }: { workout:Workout }) {
   const isStrength=workout.workout_type==='Strength';
-  const icon=isStrength?<Dumbbell size={17}/>:workout.workout_type==='Walking'?<Footprints size={17}/>:<Activity size={17}/>;
+  const icon=isStrength?<Dumbbell size={17}/>:workout.workout_type==='Walking'?<Footprints size={17}/>:workout.workout_type==='Cycling'?<Activity size={17}/>:<Activity size={17}/>;
   return <div className="workout-row"><span className={`workout-kind ${isStrength?'kind-strength':'kind-walk'}`}>{icon}</span><div className="workout-copy"><b>{workout.workout_type}</b><small>{niceDate(workout.workout_date)} · {workout.start_time?.slice(0,5) || '—'}{workout.has_image?' · Photo attached':''}</small></div><span className="workout-duration">{durationLabel(workout.duration)}</span><span className={`xp-chip ${workout.exp_amount?'xp-earned':''}`}>{workout.exp_amount?`+${workout.exp_amount} EXP`:'0 EXP'}</span></div>;
 }

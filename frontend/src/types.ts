@@ -7,7 +7,7 @@ export type AdminReport = {
   exp_adjustments:Array<LeaderboardChanges & {reason:string;admin_username:string;created_at:string}>;
   streak_freezes:number;
   inventory_adjustments:Array<{previous_quantity:number;quantity:number;reason:string;admin_username:string;created_at:string}>;
-  workouts: Array<{ id:number; workout_type:string; workout_date:string; start_time:string; duration:number; notes:string; exp_amount:number|null; sport_name:string|null; walking:{distance:number;steps:number;calories:number;avg_speed:number}|null; exercises:Array<{exercise_name:string;weight:number;reps:number;sets:number}>; image_url:string|null }>;
+  workouts: Array<{ id:number; workout_type:string; workout_date:string; start_time:string; duration:number; notes:string; exp_amount:number|null; sport_name:string|null; walking:{distance:number;steps:number;calories:number;avg_speed:number}|null; cycling:{distance:number;calories:number;avg_speed:number}|null; exercises:Array<{exercise_name:string;weight:number;reps:number;sets:number}>; image_url:string|null }>;
   progress_reports: Array<{ id:number; report_date:string; notes:string; image_url:string|null }>;
   posts: Array<{ id:number; caption:string; created_at:string; workout_id:number|null; achievement_name:string|null; image_url:string|null; likes_count:number; comments_count:number }>;
   comments: Array<{ id:number; post_id:number; commenter:string; body:string; created_at:string }>;
@@ -27,7 +27,7 @@ export type Dashboard = {
 };
 export type ExamWeek = {id:number;label:string;start_date:string;end_date:string;admin_username:string;created_at:string};
 export type Workout = {
-  id: number; workout_date: string; workout_type: "Strength" | "Walking" | "Sports";
+  id: number; workout_date: string; workout_type: "Strength" | "Walking" | "Cycling" | "Sports";
   duration: number; start_time: string; exp_amount: number | null; has_image: boolean;
 };
 export type ExpRecord = {
@@ -53,8 +53,8 @@ export type FriendList = { incoming: FriendRequest[]; outgoing: Friend[]; friend
 export type FriendGroup = { id:number; name:string; owner_id:number; is_owner:boolean; members:Array<{id:number;username?:string;display_name?:string;is_me?:boolean}> };
 export type Statistics = {
   total_exp: number; total_workouts: number; strength_workouts: number;
-  walking_sessions: number; sports_sessions: number; total_reps: number; total_sets: number;
-  total_weight: number; total_distance: number;
+  walking_sessions: number; cycling_sessions: number; sports_sessions: number; total_reps: number; total_sets: number;
+  total_weight: number; total_distance: number; cycling_distance: number;
   total_steps: number; longest_streak: number; current_streak: number;
 };
 export type LeaderboardRow = {
@@ -63,6 +63,6 @@ export type LeaderboardRow = {
 };
 export type Achievement = { id: number; badge_name: string; earned_at: string };
 export type WorkoutDetail = {
-  workout_type: "Strength" | "Walking" | "Sports";
+  workout_type: "Strength" | "Walking" | "Cycling" | "Sports";
   details: Array<Record<string, string | number>>;
 };

@@ -51,6 +51,8 @@ def user_report(user_id):
             WHERE w.user_id=%s ORDER BY e.workout_id,e.id""",(user_id,)).fetchall()
         walking_rows=conn.execute("""SELECT x.workout_id,x.distance,x.steps,x.calories,x.avg_speed
             FROM walking x JOIN workouts w ON w.id=x.workout_id WHERE w.user_id=%s""",(user_id,)).fetchall()
+        cycling_rows=conn.execute("""SELECT x.workout_id,x.distance,x.calories,x.avg_speed
+            FROM cycling x JOIN workouts w ON w.id=x.workout_id WHERE w.user_id=%s""",(user_id,)).fetchall()
         progress=conn.execute("""SELECT r.id,r.report_date,r.notes,r.created_at,
             (pi.report_id IS NOT NULL) has_image FROM progress_reports r
             LEFT JOIN progress_images pi ON pi.report_id=r.id WHERE r.user_id=%s
@@ -80,10 +82,14 @@ def user_report(user_id):
     walking_by_workout={item["workout_id"]:{
         key:item[key] for key in ("distance","steps","calories","avg_speed")
     } for item in walking_rows}
+    cycling_by_workout={item["workout_id"]:{
+        key:item[key] for key in ("distance","calories","avg_speed")
+    } for item in cycling_rows}
     for row in workouts:
         row["image_url"]=f"/api/admin/users/{user_id}/workouts/{row['id']}/image" if row.pop("has_image") else None
         row["exercises"]=exercises_by_workout.get(row["id"],[])
         row["walking"]=walking_by_workout.get(row["id"])
+        row["cycling"]=cycling_by_workout.get(row["id"])
     for row in progress:
         row["image_url"]=f"/api/admin/users/{user_id}/progress/{row['id']}/image" if row.pop("has_image") else None
     for row in posts:
@@ -181,8 +187,8 @@ def update_member(user_id, display_name):
     return row
 
 
-def update_workout(user_id,workout_id,notes=None,exercises=None,walking=None,sport_name=None):
-    if notes is None and exercises is None and walking is None and sport_name is None:
+def update_workout(user_id,workout_id,notes=None,exercises=None,walking=None,sport_name=None,cycling=None):
+    if notes is None and exercises is None and walking is None and sport_name is None and cycling is None:
         raise ValueError("Provide at least one workout field to update.")
     with transaction() as conn:
         workout=conn.execute("SELECT workout_type FROM workouts WHERE id=%s AND user_id=%s",
@@ -204,6 +210,11 @@ def update_workout(user_id,workout_id,notes=None,exercises=None,walking=None,spo
                 raise ValueError("Walking details can only be changed on a walking activity.")
             conn.execute("UPDATE walking SET distance=%s,steps=%s,calories=%s,avg_speed=%s WHERE workout_id=%s",
                 (walking.distance,walking.steps,walking.calories,walking.avg_speed,workout_id))
+        if cycling is not None:
+            if kind!="Cycling":
+                raise ValueError("Cycling details can only be changed on a cycling activity.")
+            conn.execute("UPDATE cycling SET distance=%s,calories=%s,avg_speed=%s WHERE workout_id=%s",
+                (cycling.distance,cycling.calories,cycling.avg_speed,workout_id))
         if sport_name is not None:
             if kind!="Sports" or not sport_name.strip():
                 raise ValueError("Enter a sport name for a sports activity.")

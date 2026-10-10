@@ -5,9 +5,9 @@ from onemorerep.services.streak_service import update_streak
 from onemorerep.services.achievement_service import sync_achievements
 from onemorerep.services.media_service import remove_stored_image, store_image_file
 
-def save_activity(user_id, kind, activity_date, start_time, end_time, notes="", exercises=None, walking=None,
+def save_activity(user_id, kind, activity_date, start_time, end_time, notes="", exercises=None, walking=None, cycling=None,
                   sport_name=None, workout_image_bytes=None, workout_image_mime=None):
-    if kind not in ("Strength","Walking","Sports"): raise ValueError("Choose Strength, Walking, or Sports.")
+    if kind not in ("Strength","Walking","Cycling","Sports"): raise ValueError("Choose Strength, Walking, Cycling, or Sports.")
     start=datetime.strptime(start_time,"%H:%M").time(); end=datetime.strptime(end_time,"%H:%M").time()
     start_dt=datetime.combine(activity_date,start); end_dt=datetime.combine(activity_date,end)
     if end_dt<=start_dt: raise ValueError("End time must be after start time.")
@@ -32,6 +32,10 @@ def save_activity(user_id, kind, activity_date, start_time, end_time, notes="", 
                 w=walking or {}; distance=float(w["distance"]); steps=int(w["steps"]); calories=float(w["calories"]); speed=float(w["avg_speed"])
                 if min(distance,steps,calories,speed)<0: raise ValueError("Walking values cannot be negative.")
                 conn.execute("INSERT INTO walking(workout_id,distance,steps,calories,avg_speed) VALUES(%s,%s,%s,%s,%s)",(workout_id,distance,steps,calories,speed))
+            elif kind=="Cycling":
+                c=cycling or {}; distance=float(c["distance"]); calories=float(c["calories"]); speed=float(c["avg_speed"])
+                if min(distance,calories,speed)<0: raise ValueError("Cycling values cannot be negative.")
+                conn.execute("INSERT INTO cycling(workout_id,distance,calories,avg_speed) VALUES(%s,%s,%s,%s)",(workout_id,distance,calories,speed))
             else:
                 conn.execute("INSERT INTO sports(workout_id,sport_name) VALUES(%s,%s)",(workout_id,sport_name.strip()))
             if storage_key:

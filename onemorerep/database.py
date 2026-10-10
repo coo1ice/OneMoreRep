@@ -121,6 +121,11 @@ def initialize_schema():
         """CREATE TABLE IF NOT EXISTS sports (
             workout_id BIGINT PRIMARY KEY REFERENCES workouts(id) ON DELETE CASCADE,
             sport_name TEXT NOT NULL CHECK(length(sport_name) BETWEEN 1 AND 80))""",
+        """CREATE TABLE IF NOT EXISTS cycling (
+            workout_id BIGINT PRIMARY KEY REFERENCES workouts(id) ON DELETE CASCADE,
+            distance NUMERIC(12,3) NOT NULL CHECK(distance >= 0),
+            calories NUMERIC(12,3) NOT NULL CHECK(calories >= 0),
+            avg_speed NUMERIC(12,3) NOT NULL CHECK(avg_speed >= 0))""",
         """CREATE TABLE IF NOT EXISTS feed_likes (
             post_id BIGINT NOT NULL REFERENCES feed_posts(id) ON DELETE CASCADE,
             user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,

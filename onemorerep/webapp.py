@@ -145,6 +145,11 @@ class WalkingIn(BaseModel):
     calories:float=Field(ge=0)
     avg_speed:float=Field(ge=0)
 
+class CyclingIn(BaseModel):
+    distance:float=Field(ge=0)
+    calories:float=Field(ge=0)
+    avg_speed:float=Field(ge=0)
+
 class SportIn(BaseModel):
     sport_name:str=Field(min_length=1,max_length=80)
 
@@ -152,16 +157,18 @@ class AdminWorkoutUpdate(BaseModel):
     notes:str|None=Field(default=None,max_length=1000)
     exercises:list[ExerciseIn]|None=None
     walking:WalkingIn|None=None
+    cycling:CyclingIn|None=None
     sport_name:str|None=Field(default=None,max_length=80)
 
 class ActivityIn(BaseModel):
-    kind:Literal["Strength","Walking","Sports"]
+    kind:Literal["Strength","Walking","Cycling","Sports"]
     activity_date:date
     start_time:time
     end_time:time
     notes:str=Field(default="",max_length=1000)
     exercises:list[ExerciseIn]=Field(default_factory=list,max_length=40)
     walking:WalkingIn|None=None
+    cycling:CyclingIn|None=None
     sport:SportIn|None=None
 
 
@@ -323,7 +330,7 @@ def update_admin_workout(user_id:int,workout_id:int,payload:AdminWorkoutUpdate,_
     try:
         updated=admin_service.update_workout(user_id,workout_id,payload.notes,
             payload.exercises,
-            payload.walking,payload.sport_name)
+            payload.walking,payload.sport_name,payload.cycling)
     except ValueError as exc: raise HTTPException(status_code=422,detail=str(exc)) from exc
     if not updated: raise HTTPException(status_code=404,detail="Workout not found.")
     return {"updated":True}
@@ -435,6 +442,8 @@ async def create_activity(request:Request,user:Annotated[dict,Depends(current_us
         raise HTTPException(status_code=422,detail="Add at least one exercise.")
     if payload.kind=="Walking" and payload.walking is None:
         raise HTTPException(status_code=422,detail="Walking distance and step details are required.")
+    if payload.kind=="Cycling" and payload.cycling is None:
+        raise HTTPException(status_code=422,detail="Cycling distance details are required.")
     if payload.kind=="Sports" and payload.sport is None:
         raise HTTPException(status_code=422,detail="Enter the sport you played.")
     try:
@@ -443,6 +452,7 @@ async def create_activity(request:Request,user:Annotated[dict,Depends(current_us
             payload.end_time.strftime("%H:%M"),payload.notes,
             exercises=[item.model_dump() for item in payload.exercises],
             walking=payload.walking.model_dump() if payload.walking else None,
+            cycling=payload.cycling.model_dump() if payload.cycling else None,
             sport_name=payload.sport.sport_name if payload.sport else None,
             workout_image_bytes=image_bytes,workout_image_mime=image_mime,
         )
