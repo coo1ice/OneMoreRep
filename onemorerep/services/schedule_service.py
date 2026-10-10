@@ -1,6 +1,6 @@
 from onemorerep.database import transaction
 
-DEFAULT_REST_DAYS = [0, 3]  # PostgreSQL day numbers: Sunday and Wednesday.
+DEFAULT_REST_DAYS = [0, 3]
 
 
 def get_rest_days(conn, user_id):
@@ -9,7 +9,6 @@ def get_rest_days(conn, user_id):
 
 
 def is_rest_day(conn, user_id, day):
-    # Python weekdays start Monday; PostgreSQL rest-day numbers start Sunday.
     return (day.weekday() + 1) % 7 in get_rest_days(conn, user_id)
 
 

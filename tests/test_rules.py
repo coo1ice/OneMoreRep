@@ -17,7 +17,6 @@ class ExpTests(unittest.TestCase):
     def test_daily_caps(self):
         self.assertEqual(get_daily_exp([30]),30)
         self.assertEqual(get_daily_exp([]),0)
-        # The database unique constraint admits only one record per period/day.
         self.assertEqual(activity_period(time(7)),"morning")
         self.assertEqual(activity_period(time(19)),"evening")
 
@@ -78,7 +77,6 @@ class StreakTests(unittest.TestCase):
                                        "last_evaluated_date":today-timedelta(days=2)})
                 if "SELECT DISTINCT workout_date" in sql:
                     self.asserted_filter="streak_eligible=TRUE" in sql
-                    # The late-entered Oct 2 workout is ineligible, so this day is missed.
                     return Result(many=[])
                 if "INSERT INTO streaks" in sql: self.saved=params
                 if "UPDATE inventory SET quantity" in sql: self.inventory_quantity=params[0]

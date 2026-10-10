@@ -9,7 +9,7 @@
 
 .icon-button{border:0;background:transparent;color:var(--navy);place-items:center;width:35px;height:35px;border-radius:8px}.icon-button:hover{background:#f1f5f9}
 
-/* Details and badges added for the history and profile screens. */
+
 .detail-trigger{border:0;background:transparent;padding:5px 0;color:var(--navy);font-weight:700}
 .detail-trigger:hover{text-decoration:underline}
 .activity-detail{margin-top:20px;padding-top:18px;border-top:1px solid var(--border)}
@@ -26,7 +26,7 @@
 .achievement-card b{font-size:11px;color:var(--navy)}
 @media(max-width:560px){.detail-facts,.achievement-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-/* Gentle UI motion: keep movement short and respect system accessibility settings. */
+
 @keyframes viewReveal{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 @keyframes imageReveal{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
 .view-transition> *{animation:viewReveal .32s cubic-bezier(.2,.7,.25,1) both}
@@ -47,7 +47,7 @@ input,select,textarea{transition:border-color .16s ease,box-shadow .16s ease}
 .admin-editor{display:grid;gap:8px}.admin-edit-form{display:grid;gap:9px;padding:11px;background:#f8fafc;border:1px solid #edf1f5;border-radius:8px}.admin-edit-form label{display:grid;gap:5px;color:#526276;font-size:9px;font-weight:700}.admin-edit-form input,.admin-edit-form textarea{width:100%;border:1px solid var(--border);border-radius:7px;padding:8px;font-size:10px;color:var(--text);background:#fff}.admin-edit-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:end}.admin-edit-exercises{display:grid;gap:8px}.admin-edit-exercises>b{font-size:10px;color:var(--navy)}.admin-edit-actions{display:flex;gap:7px}.admin-edit-actions .primary-button{min-height:31px}.admin-record>.admin-editor{margin:3px 0}.admin-user-summary+.admin-editor{margin:0 0 14px}@media(max-width:700px){.admin-edit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .danger-button{border:1px solid #f2cdca;background:#fff6f5;color:#a84238;border-radius:7px;padding:7px 10px;font-size:9px;font-weight:750}.danger-button:hover{background:#ffedeb}.admin-row-actions{display:flex;gap:5px;align-items:center}.admin-delete-wrap{display:flex;align-items:center;gap:8px}.admin-delete-error{color:#b44940;font-size:9px}.admin-engagement{display:flex;align-items:center;gap:8px;justify-content:space-between}.admin-engagement>div{display:grid;gap:5px}
 
-/* OneMoreRep charcoal, steel, lime, and orange theme */
+
 html,body{background:var(--bg);color:var(--text)}
 .topbar,.sidebar,.panel,.metric-card,.group-card,.auth-page,.auth-panel,.auth-card,.secondary-button,.private-pill,.avatar,.profile-avatar,.composer-avatar,.group-art,.date-chip,.table-panel,.friends-main,.feed-card,.composer,.comments-panel,.request-panel,.add-friend-card,.profile-panel,.activity-form-panel,.progress-form,.progress-card,.admin-members,.admin-user-summary,.admin-data-grid>.panel,.achievement-section,.activity-detail{background-color:var(--card);border-color:var(--border);color:var(--text)}
 .topbar:after{background:linear-gradient(90deg,var(--saffron) 0 42%,var(--navy-light) 42% 100%)}
@@ -71,7 +71,7 @@ th{background:#22272E;color:var(--muted)}td{color:#D5D8DC;border-color:#30363D}t
 .danger-button{background:#351c20;color:#ff9292;border-color:#6b3038}.danger-button:hover{background:#472126}.activity-photo{background:#22272E!important;border-color:#454c55!important;color:var(--muted)!important}.remove-row{background:#22272E;color:var(--muted)}
 .rank-mark,.count-pill{background:#22272E;color:var(--muted)}.rank-top{background:#302519;color:#ffb36e}
 .kind-strength,.kind-walk,.achievement-card>span,.metric-icon.green,.metric-icon.blue{background:#22272E;color:var(--text)}.kind-strength svg,.kind-walk svg{color:var(--navy-light)}.xp-chip{background:#22272E;color:var(--muted)}.xp-earned{background:#302519;color:#ffb36e}.period-row{background:#181C22;border-color:var(--border)}.period-row strong,.period-copy b,.friend-row b,.feed-author b,.feed-caption,.shared-workout-copy b,.table-person b{color:var(--text)}.period-emoji,.period-row>svg{color:var(--saffron)}.accept-button,.friend-badge{background:#163426;color:var(--green)}.decline-button{background:#351c20;color:#ff9292}.notice,.form-success{background:#163426;border-color:#24583d;color:#78e6ad}.form-error,.error-banner{background:#351c20;border-color:#6b3038;color:#ff9292}.empty-state>span{background:#22272E;color:var(--navy-light)}.table-kind svg,.heading-icon,.detail-facts b{color:var(--saffron)}.feed-card-footer,.friend-row,.outgoing-row,.request-row{border-color:var(--border)}.outgoing-row,.detail-facts>div{color:var(--muted)}.top-exp{background:#302519;border-color:#593818;color:#ffb36e}.progress-date{color:var(--text)}.feed-tip b{color:var(--text)}.file-chip button{color:var(--muted)}.remove-row:hover{background:#351c20;color:#ff9292}.auth-badge{background:#22272E;color:#ffb36e}.auth-badge svg,.auth-mini-stats svg{color:var(--navy-light)}
-/* Component fixes from dark-theme review */
+
 .brand-mark{background:var(--navy-light);color:var(--bg);box-shadow:0 2px 10px rgba(184,245,0,.14)}
 .profile-privacy{background:#163426;border:1px solid #24583d;color:#baf2d1}.profile-privacy b{color:#baf2d1}.profile-privacy p{color:#91c9a9}
 .activity-form label,.auth-form label,.admin-edit-form label{color:var(--muted)}
@@ -83,21 +83,21 @@ textarea::placeholder,.activity-form textarea::placeholder,.progress-form textar
 .composer-tools select{background:#0F1115;color:var(--text);border-color:var(--border)}.composer .attach-button{background:#22272E;color:var(--text)}
 .group-rule{background:#163426;color:#78e6ad}.group-rule svg{color:var(--green)}
 .activity-photo{width:100%;justify-content:flex-start}.activity-photo span{white-space:normal;overflow:visible;text-overflow:clip}
-/* Make the warm orange secondary accent visible beside lime primary actions */
+
 .eyebrow,.panel-kicker,.auth-eyebrow{color:#FF7A00}.heading-icon,.tip-icon,.metric-icon.orange,.achievement-card>span,.shared-achievement>span,.progress-date span,.top-exp svg{color:#FF7A00}
 .top-exp{border-color:#593818;color:#FFB36E}.top-exp svg{color:#FF7A00}.xp-earned{background:#302519;color:#FF7A00;border:1px solid #593818}.nav-dot{background:#FF7A00}.nav-active:before{background:#B8F500}
 .secondary-button:hover:not(:disabled){border-color:#FF7A00;box-shadow:0 0 0 1px rgba(255,122,0,.12)}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline-color:rgba(255,122,0,.55)}
 .metric-icon.orange,.tip-icon,.achievement-card>span,.shared-achievement>span,.progress-date span{background:#302519;border-color:#593818}
 .shared-achievement{background:#211d18;border-color:#593818}.shared-achievement small{color:#FF7A00}.achievement-card>span svg{color:#FF7A00}
-/* Keep account actions visually separate from earned achievement cards */
+
 .profile-panel .logout-button{display:flex;width:max-content;margin-top:24px;align-self:flex-start;background:#241c20;border-color:#593238;color:#ff9292}.profile-panel .logout-button:hover:not(:disabled){background:#351c20;border-color:#FF4D4D;color:#FF9292}
 
 
-/* User-owned records can be removed without exposing controls on friends' content. */
+
 .record-actions{display:flex;align-items:center;gap:9px}.user-delete-button{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.comment-row>div{flex:1;min-width:0}.comment-delete-button{flex:0 0 auto;color:var(--muted)}.comment-delete-button:hover{background:#351c20;color:#ff9292}@media(max-width:560px){.record-actions{align-items:flex-end;flex-direction:column;gap:6px}}
 
-/* Restore the dark steel palette across components that predate the theme refresh. */
+
 .topbar,.sidebar,.panel,.metric-card,.group-card,.composer,.feed-card,.profile-panel,.profile-card,.auth-page,.auth-panel,.auth-card,.table-panel,.friends-main,.friends-side{background-color:var(--card);color:var(--text)}
 .topbar{border-color:var(--border)}
 .sidebar{border-color:var(--border)}
@@ -168,7 +168,7 @@ tbody tr:hover,.current-user-row{background:#22272E}
   .record-actions{align-items:flex-start;flex-direction:row;flex-wrap:wrap}
 }
 
-/* Keep the page hierarchy clear without stacking a card inside every section. */
+
 .panel,.group-card{box-shadow:none}
 .metric-grid,.stats-grid{gap:0;background:transparent;border-bottom:1px solid var(--border)}
 .metric-card,.stats-grid .metric-card{
@@ -209,7 +209,7 @@ tbody tr:hover,.current-user-row{background:#22272E}
   .metric-card:nth-child(n+3){border-top:1px solid var(--border)}
 }
 
-/* Keep the sign-in privacy reminder light and readable on narrow screens. */
+
 .auth-switch{margin:18px 0 12px}
 .auth-private{
   display:flex;justify-content:center;align-items:flex-start;gap:8px;
@@ -240,7 +240,7 @@ tbody tr:hover,.current-user-row{background:#22272E}
 
 .feed-layout{grid-template-columns:minmax(0,1fr);max-width:900px;margin:0 auto;}
 
-/* Keep the workout type as a quiet inline details link, not a mini card. */
+
 .table-kind.detail-trigger{
   display:inline-flex;align-items:center;gap:8px;padding:4px 0;
   border:0;border-radius:0;background:transparent;color:var(--text);
@@ -261,7 +261,7 @@ tbody tr:hover,.current-user-row{background:#22272E}
 @media(max-width:440px){.today-header-meta{flex-wrap:wrap;gap:6px}.freeze-count{font-size:9px}}
 @media(max-width:420px){.topbar-right{gap:6px}.topbar-date{padding:5px 6px;font-size:9px}.top-exp{gap:4px}.top-exp svg{width:12px;height:12px}}
 
-/* Statistics has twelve values: keep them in three complete, aligned rows. */
+
 .stats-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:0;border-bottom:1px solid var(--border)}
 .stats-grid>.metric-card{border:0;border-right:1px solid var(--border);border-top:0;justify-content:center}
 .stats-grid>.metric-card:nth-child(4n){border-right:0}

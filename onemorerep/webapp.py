@@ -56,8 +56,6 @@ async def check_mutation_origin(request:Request,call_next):
         if origin:
             parsed_origin=urlsplit(origin)
             request_host=request.headers.get("host","").lower()
-            # Vercel terminates TLS before forwarding requests to the Python
-            # function, so request.url.scheme can be "http" for an HTTPS page.
             forwarded_scheme=request.headers.get("x-forwarded-proto","").split(",",1)[0].strip().lower()
             effective_scheme=forwarded_scheme if forwarded_scheme in {"http","https"} else request.url.scheme
             same_origin=(parsed_origin.scheme==effective_scheme and
@@ -656,9 +654,5 @@ def delete_own_feed_comment(post_id:int,comment_id:int,user:Annotated[dict,Depen
     if not delete_own_comment(user["id"],post_id,comment_id):
         raise HTTPException(status_code=404,detail="Your comment was not found.")
     return {"deleted":True}
-
-
-# Keep API routes above the frontend fallback. Vercel then promotes the exported
-# Next.js files to its CDN while FastAPI continues to own /api/* endpoints.
 app.frontend("/", directory="frontend/out", fallback="auto", check_dir=False)
 

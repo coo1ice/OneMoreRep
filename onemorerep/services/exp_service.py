@@ -28,7 +28,6 @@ def get_daily_exp(records):
 def award_exp(conn, user_id, workout_id, workout_date, start_time, duration):
     period,amount=_period_award(duration,start_time)
     if not amount: return 0
-    # Serialize point awards for one account so simultaneous sessions cannot pass the weekly cap.
     conn.execute("SELECT id FROM users WHERE id=%s FOR UPDATE",(user_id,))
     week_start=workout_date-timedelta(days=workout_date.weekday())
     week_end=week_start+timedelta(days=7)

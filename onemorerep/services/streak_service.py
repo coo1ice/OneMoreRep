@@ -47,8 +47,6 @@ def update_streak(conn, user_id, activity_date=None):
         longest = streak["longest_streak"]
         last_workout = streak["last_workout_date"]
         last_freeze = streak.get("last_freeze_date")
-
-    # Evaluate today only when an eligible session exists; otherwise today is not missed yet.
     has_today_activity = activity_date == today or conn.execute(
         "SELECT 1 FROM workouts WHERE user_id=%s AND workout_date=current_date AND streak_eligible=TRUE LIMIT 1",
         (user_id,),
