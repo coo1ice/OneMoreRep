@@ -1,5 +1,4 @@
-import { type ReactNode } from 'react';
-import { Activity } from 'lucide-react';
+import { type ComponentType, type ReactNode } from 'react';
 import { LeaderboardChanges } from '@/types';
 export const todayString = () => {
   const now = new Date();
@@ -38,10 +37,10 @@ export function PageHeading({ title, action }: { title:string; action?:ReactNode
   return <div className="page-heading"><h1>{title}</h1>{action}</div>;
 }
 
-export function MetricCard({ icon:Icon, label, value, tone='navy' }: { icon:typeof Activity; label:string; value:string|number; tone?:string }) {
+export function MetricCard({ icon:Icon, label, value, tone='navy' }: { icon:ComponentType<{size?:string|number}>; label:string; value:string|number; tone?:string }) {
   return <div className="metric-card"><span className={`metric-icon ${tone}`}><Icon size={19} /></span><span className="metric-label">{label}</span><strong>{value}</strong></div>;
 }
 
-export function EmptyState({ icon:Icon, title, text, action, onClick }: { icon:typeof Activity; title:string; text:string; action?:string; onClick?:()=>void }) {
+export function EmptyState({ icon:Icon, title, text, action, onClick }: { icon:ComponentType<{size?:string|number}>; title:string; text:string; action?:string; onClick?:()=>void }) {
   return <div className="empty-state"><span><Icon size={21}/></span><b>{title}</b><p>{text}</p>{action&&<button className="secondary-button" onClick={onClick}>{action}</button>}</div>;
 }
