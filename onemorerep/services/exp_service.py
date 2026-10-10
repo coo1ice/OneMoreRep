@@ -13,7 +13,7 @@ def activity_period(start_time):
 def _period_award(duration, start_time):
     seconds = duration.total_seconds() if isinstance(duration, timedelta) else float(duration)
     period=activity_period(start_time)
-    if not period or seconds<=1800: return period,0
+    if not period or seconds<1800: return period,0
     return period,30 if period=="morning" else 20
 
 def qualifies_for_period(duration, start_time):

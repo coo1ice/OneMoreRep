@@ -6,8 +6,8 @@ from onemorerep.services.streak_service import streak_lengths, update_streak
 class ExpTests(unittest.TestCase):
     def test_cutoff(self):
         self.assertEqual(calculate_exp(timedelta(minutes=29),time(7)),0)
-        self.assertEqual(calculate_exp(timedelta(minutes=30),time(7)),0)
-        self.assertTrue(qualifies_for_period(timedelta(minutes=30,seconds=1),time(7)))
+        self.assertEqual(calculate_exp(timedelta(minutes=30),time(7)),30)
+        self.assertTrue(qualifies_for_period(timedelta(minutes=30),time(7)))
         self.assertEqual(calculate_exp(timedelta(minutes=30,seconds=1),time(7)),30)
     def test_periods(self):
         self.assertEqual(calculate_exp(timedelta(minutes=31),time(7)),30)
