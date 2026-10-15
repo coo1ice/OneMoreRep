@@ -68,12 +68,14 @@ def update_streak(conn, user_id, activity_date=None):
     while cursor < target:
         cursor += timedelta(days=1)
         weekday = (cursor.weekday() + 1) % 7
-        if weekday in rest_days or any(item["start_date"] <= cursor <= item["end_date"] for item in exam_ranges):
+        if any(item["start_date"] <= cursor <= item["end_date"] for item in exam_ranges):
             continue
         if cursor in workout_days:
             current += 1
             longest = max(longest, current)
             last_workout = cursor
+        elif weekday in rest_days:
+            continue
         elif current > 0:
             if freezes:
                 freezes -= 1

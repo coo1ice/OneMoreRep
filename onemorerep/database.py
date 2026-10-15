@@ -7,11 +7,12 @@ import config
 def connect():
     if config.DATABASE_URL:
         return psycopg.connect(config.DATABASE_URL, row_factory=dict_row,
-                               connect_timeout=5, prepare_threshold=None)
+                               connect_timeout=5, prepare_threshold=None,
+                               options="-c timezone=Asia/Kolkata")
     return psycopg.connect(host=config.DB_HOST, port=config.DB_PORT,
                            user=config.DB_USER, password=config.DB_PASSWORD,
                            dbname=config.DB_NAME, row_factory=dict_row, connect_timeout=5,
-                           prepare_threshold=None)
+                           prepare_threshold=None, options="-c timezone=Asia/Kolkata")
 
 
 @contextmanager
