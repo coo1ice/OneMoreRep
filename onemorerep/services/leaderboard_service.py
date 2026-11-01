@@ -35,4 +35,4 @@ def leaderboard(conn, user_id, group_id=None):
         w.current_streak,w.longest_streak,w.total_workouts
       FROM users u LEFT JOIN exp_totals e ON e.user_id=u.id
       LEFT JOIN workout_totals w ON w.user_id=u.id
-      WHERE u.id=ANY(%s) ORDER BY total_exp DESC,u.display_name""", (visible_ids,)).fetchall()
+      WHERE u.id=ANY(%s) ORDER BY monthly_exp DESC,total_exp DESC,u.display_name""", (visible_ids,)).fetchall()
