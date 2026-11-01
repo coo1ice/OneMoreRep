@@ -176,7 +176,7 @@ export function OneMoreRepApp() {
         <button className="brand" onClick={() => selectView('dashboard')} aria-label="OneMoreRep home">
           <Image className="brand-mark brand-logo" src="/onemorerep-logo.png" alt="" width={42} height={42} priority /><span className="brand-copy"><strong>OneMoreRep</strong><small>One more day. One more rep.</small></span>
         </button>
-        <div className="topbar-right"><span className="topbar-date">{new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span><span className="top-exp"><Sparkles size={15} /> {dashboard?.total?.toLocaleString() ?? '—'} EXP</span><button className="avatar" title={user.display_name}>{initials(user.display_name)}</button></div>
+        <div className="topbar-right"><span className="topbar-date">{new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span><span className="top-exp"><Sparkles size={15} /> {dashboard?.monthly_exp?.toLocaleString() ?? '—'} EXP</span><button className="avatar" title={user.display_name}>{initials(user.display_name)}</button></div>
       </header>
 
       <div className="workspace">

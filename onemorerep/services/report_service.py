@@ -32,8 +32,12 @@ def dashboard(user_id, conn=None):
                 ON x.user_id=u.user_id""",(user_id,user_id)).fetchone()
         today=c.execute("SELECT coalesce(sum(exp_amount),0) exp FROM exp_records WHERE user_id=%s AND activity_date=current_date",(user_id,)).fetchone()
         total=c.execute("""SELECT coalesce((SELECT sum(exp_amount) FROM exp_records WHERE user_id=%s),0) +
-            coalesce((SELECT sum(amount) FROM exp_adjustments WHERE user_id=%s),0) exp""",
-            (user_id,user_id)).fetchone()
+            coalesce((SELECT sum(amount) FROM exp_adjustments WHERE user_id=%s),0) exp,
+            coalesce((SELECT sum(exp_amount) FROM exp_records WHERE user_id=%s
+              AND date_trunc('month',activity_date)=date_trunc('month',current_date)),0) +
+            coalesce((SELECT sum(amount+monthly_amount) FROM exp_adjustments WHERE user_id=%s
+              AND date_trunc('month',created_at)=date_trunc('month',current_timestamp)),0) monthly_exp""",
+            (user_id,user_id,user_id,user_id)).fetchone()
         periods=c.execute("""SELECT e.activity_period,e.exp_amount,w.duration FROM exp_records e
             JOIN workouts w ON w.id=e.workout_id WHERE e.user_id=%s AND e.activity_date=current_date""",(user_id,)).fetchall()
         today_workouts=c.execute("""SELECT start_time,duration FROM workouts
@@ -63,7 +67,7 @@ def dashboard(user_id, conn=None):
         "rest_days":rest_days,"rest_days_change_available":not bool(preferences and preferences["rest_days_changed"]),
         "today_is_rest_day":today_is_rest_day,
         "weekly_exp":int(weekly["total"]),"exam_week":exam_week,
-        "today":today["exp"],"total":total["exp"],
+        "today":today["exp"],"total":total["exp"],"monthly_exp":total["monthly_exp"],
         "morning":by["morning"]["exp"],"morning_duration":by["morning"]["duration"],
         "evening":by["evening"]["exp"],"evening_duration":by["evening"]["duration"],"rank":rank}
 

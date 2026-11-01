@@ -22,7 +22,7 @@ export type Dashboard = {
   today_is_rest_day:boolean;
   weekly_exp:number;
   exam_week:Pick<ExamWeek,'id'|'label'|'start_date'|'end_date'>|null;
-  today: number; total: number; morning: number; morning_duration: number;
+  today: number; total: number; monthly_exp:number; morning: number; morning_duration: number;
   evening: number; evening_duration: number; rank: number | null;
 };
 export type ExamWeek = {id:number;label:string;start_date:string;end_date:string;admin_username:string;created_at:string};
