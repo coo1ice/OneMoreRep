@@ -10,9 +10,12 @@ _USER_SUMMARY = """SELECT u.id,u.username,u.display_name,u.role,u.created_at,
     coalesce((SELECT sum(e.exp_amount) FROM exp_records e WHERE e.user_id=u.id),0) +
       coalesce((SELECT sum(x.amount) FROM exp_adjustments x WHERE x.user_id=u.id),0) total_exp,
     greatest(0,least(250,coalesce((SELECT sum(e.exp_amount) FROM exp_records e WHERE e.user_id=u.id
-      AND e.activity_date>=date_trunc('week',current_date)::date AND e.activity_date<date_trunc('week',current_date)::date+7),0) +
+      AND e.activity_date>=date_trunc('week',current_date)::date AND e.activity_date<date_trunc('week',current_date)::date+7
+      AND date_trunc('month',e.activity_date)=date_trunc('month',current_date)),0) +
       coalesce((SELECT sum(x.amount+x.weekly_amount) FROM exp_adjustments x WHERE x.user_id=u.id
-        AND x.created_at::date>=date_trunc('week',current_date)::date),0))) weekly_exp,
+        AND x.created_at::date>=date_trunc('week',current_date)::date
+        AND date_trunc('week',x.created_at::date)=date_trunc('week',current_date)
+        AND date_trunc('month',x.created_at)=date_trunc('month',current_timestamp)),0))) weekly_exp,
     coalesce((SELECT sum(e.exp_amount) FROM exp_records e WHERE e.user_id=u.id AND date_trunc('month',e.activity_date)=date_trunc('month',current_date)),0) +
       coalesce((SELECT sum(x.amount+x.monthly_amount) FROM exp_adjustments x WHERE x.user_id=u.id AND date_trunc('month',x.created_at)=date_trunc('month',current_timestamp)),0) monthly_exp,
     coalesce((SELECT s.current_streak FROM streaks s WHERE s.user_id=u.id),0) +
@@ -280,19 +283,21 @@ def delete_workout(user_id,workout_id):
         weekly_totals={}
         for item in adjustments:
             week_start=item["activity_date"]-timedelta(days=item["activity_date"].weekday())
-            weekly_totals[week_start]=weekly_totals.get(week_start,0)+item["amount"]+item["weekly_amount"]
+            period=(item["activity_date"].year,item["activity_date"].month,week_start)
+            weekly_totals[period]=weekly_totals.get(period,0)+item["amount"]+item["weekly_amount"]
         awarded=set()
         for row in rows:
             period=activity_period(row["start_time"])
             amount=calculate_exp(row["duration"],row["start_time"])
             slot=(row["workout_date"],period)
             week_start=row["workout_date"]-timedelta(days=row["workout_date"].weekday())
-            amount=min(amount,max(0,250-weekly_totals.get(week_start,0)))
+            week_period=(row["workout_date"].year,row["workout_date"].month,week_start)
+            amount=min(amount,max(0,250-weekly_totals.get(week_period,0)))
             if amount and period and slot not in awarded:
                 conn.execute("INSERT INTO exp_records(user_id,workout_id,activity_date,activity_period,exp_amount) VALUES(%s,%s,%s,%s,%s)",
                     (user_id,row["id"],row["workout_date"],period,amount))
                 awarded.add(slot)
-                weekly_totals[week_start]=weekly_totals.get(week_start,0)+amount
+                weekly_totals[week_period]=weekly_totals.get(week_period,0)+amount
         update_streak(conn,user_id)
         sync_achievements(conn,user_id)
     if image:
