@@ -58,7 +58,7 @@ export type Statistics = {
   total_steps: number; longest_streak: number; current_streak: number;
 };
 export type LeaderboardRow = {
-  id: number; display_name: string; total_exp: number; weekly_exp: number;
+  id: number; display_name: string; rank: number; total_exp: number; weekly_exp: number;
   monthly_exp: number; current_streak: number; longest_streak: number; total_workouts: number;
 };
 export type Achievement = { id: number; badge_name: string; earned_at: string };

@@ -43,10 +43,12 @@ def dashboard(user_id, conn=None):
             SELECT CASE WHEN user1_id=%s THEN user2_id ELSE user1_id END
             FROM friendships WHERE status='accepted' AND (user1_id=%s OR user2_id=%s)
           ), totals AS (SELECT c.user_id,
-            coalesce((SELECT sum(e.exp_amount) FROM exp_records e WHERE e.user_id=c.user_id),0) +
-            coalesce((SELECT sum(x.amount) FROM exp_adjustments x WHERE x.user_id=c.user_id),0) total_exp
+            coalesce((SELECT sum(e.exp_amount) FROM exp_records e WHERE e.user_id=c.user_id
+              AND date_trunc('month',e.activity_date)=date_trunc('month',current_date)),0) +
+            coalesce((SELECT sum(x.amount+x.monthly_amount) FROM exp_adjustments x WHERE x.user_id=c.user_id
+              AND date_trunc('month',x.created_at)=date_trunc('month',current_timestamp)),0) monthly_exp
             FROM circle c)
-          SELECT user_id,rank() OVER(ORDER BY total_exp DESC) rank FROM totals""",
+          SELECT user_id,rank() OVER(ORDER BY monthly_exp DESC) rank FROM totals""",
           (user_id,user_id,user_id,user_id)).fetchall()
     by={"morning":{"exp":0,"duration":0},"evening":{"exp":0,"duration":0}}
     for workout in today_workouts:

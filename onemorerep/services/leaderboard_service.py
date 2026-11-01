@@ -30,9 +30,10 @@ def leaderboard(conn, user_id, group_id=None):
         GROUP BY u.id,s.current_streak,s.longest_streak,s.last_workout_date,
           a.workout_delta,a.current_streak_delta,a.longest_streak_delta
       )
-      SELECT u.id,u.display_name,coalesce(e.total_exp,0) total_exp,
+      SELECT u.id,u.display_name,rank() OVER(ORDER BY coalesce(e.monthly_exp,0) DESC) rank,
+        coalesce(e.total_exp,0) total_exp,
         coalesce(e.weekly_exp,0) weekly_exp,coalesce(e.monthly_exp,0) monthly_exp,
         w.current_streak,w.longest_streak,w.total_workouts
       FROM users u LEFT JOIN exp_totals e ON e.user_id=u.id
       LEFT JOIN workout_totals w ON w.user_id=u.id
-      WHERE u.id=ANY(%s) ORDER BY monthly_exp DESC,total_exp DESC,u.display_name""", (visible_ids,)).fetchall()
+      WHERE u.id=ANY(%s) ORDER BY monthly_exp DESC,u.display_name""", (visible_ids,)).fetchall()
