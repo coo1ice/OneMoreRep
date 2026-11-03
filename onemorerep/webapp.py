@@ -63,7 +63,10 @@ async def check_mutation_origin(request:Request,call_next):
                          not parsed_origin.path and not parsed_origin.query and not parsed_origin.fragment)
             if not same_origin and origin not in config.CORS_ORIGINS:
                 return JSONResponse(status_code=403,content={"detail":"Request origin is not allowed."})
-    return await call_next(request)
+    response=await call_next(request)
+    if request.url.path.startswith("/api/"):
+        response.headers["Cache-Control"]="private, no-store, max-age=0"
+    return response
 
 
 @app.exception_handler(Exception)

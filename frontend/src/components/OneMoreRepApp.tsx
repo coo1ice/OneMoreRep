@@ -129,26 +129,33 @@ export function OneMoreRepApp() {
     let lastDate = indiaDateKey();
     let timer: ReturnType<typeof setTimeout>;
     let active = true;
-    const refreshForNewDay = () => {
+    const refreshForNewDay = async () => {
       const currentDate = indiaDateKey();
-      if (currentDate !== lastDate) {
-        lastDate = currentDate;
-        void api.dashboard().then((dashboard) => {
-          if (active) patchData({ dashboard });
-        }).catch(() => {});
+      if (currentDate === lastDate) return true;
+      try {
+        const dashboard = await api.dashboard();
+        if (active) {
+          lastDate = currentDate;
+          patchData({ dashboard });
+        }
+        return true;
+      } catch {
+        return false;
       }
     };
-    const scheduleRefresh = () => {
+    const scheduleRefresh = (delay = Math.max(1000, nextIndiaMidnight() - Date.now() + 1000)) => {
       clearTimeout(timer);
-      timer = setTimeout(() => {
-        refreshForNewDay();
-        if (active) scheduleRefresh();
-      }, Math.max(1000, nextIndiaMidnight() - Date.now() + 1000));
+      timer = setTimeout(async () => {
+        const refreshed = await refreshForNewDay();
+        if (active) scheduleRefresh(refreshed ? undefined : 30_000);
+      }, delay);
     };
     const handleVisibility = () => {
       if (document.visibilityState === 'visible') {
-        refreshForNewDay();
-        scheduleRefresh();
+        clearTimeout(timer);
+        void refreshForNewDay().then((refreshed) => {
+          if (active) scheduleRefresh(refreshed ? undefined : 30_000);
+        });
       }
     };
     scheduleRefresh();
