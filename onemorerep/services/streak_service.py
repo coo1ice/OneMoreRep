@@ -8,7 +8,8 @@ MONTHLY_FREEZES = 2
 def update_streak(conn, user_id, activity_date=None):
     """Apply each unprocessed missed day once, consuming freezes to preserve streaks."""
     today_row = conn.execute(
-        "SELECT current_date today,date_trunc('month',current_date)::date month_start"
+        "SELECT (now() AT TIME ZONE 'Asia/Kolkata')::date today,"
+        "date_trunc('month',now() AT TIME ZONE 'Asia/Kolkata')::date month_start"
     ).fetchone()
     today, month_start = today_row["today"], today_row["month_start"]
     rest_days = set(get_rest_days(conn, user_id))
@@ -48,8 +49,8 @@ def update_streak(conn, user_id, activity_date=None):
         last_workout = streak["last_workout_date"]
         last_freeze = streak.get("last_freeze_date")
     has_today_activity = activity_date == today or conn.execute(
-        "SELECT 1 FROM workouts WHERE user_id=%s AND workout_date=current_date AND streak_eligible=TRUE LIMIT 1",
-        (user_id,),
+        "SELECT 1 FROM workouts WHERE user_id=%s AND workout_date=%s AND streak_eligible=TRUE LIMIT 1",
+        (user_id,today),
     ).fetchone() is not None
     target = today if has_today_activity else today - timedelta(days=1)
     exam_ranges = conn.execute(

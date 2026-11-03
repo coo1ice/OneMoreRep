@@ -6,15 +6,16 @@ from onemorerep.services.schedule_service import get_rest_days
 
 def dashboard(user_id, conn=None):
     with (connect() if conn is None else nullcontext(conn)) as c:
+        today_date=c.execute("SELECT (now() AT TIME ZONE 'Asia/Kolkata')::date today").fetchone()["today"]
         freezes=available_streak_freezes(c,user_id)
         freeze_row=c.execute(
-            "SELECT coalesce(last_freeze_date=current_date-1,FALSE) used FROM streaks WHERE user_id=%s",
-            (user_id,),
+            "SELECT coalesce(last_freeze_date=%s-1,FALSE) used FROM streaks WHERE user_id=%s",
+            (today_date,user_id),
         ).fetchone()
         user=c.execute("SELECT display_name FROM users WHERE id=%s",(user_id,)).fetchone()
         preferences=c.execute("SELECT rest_days,rest_days_changed FROM user_preferences WHERE user_id=%s",(user_id,)).fetchone()
         rest_days=sorted(preferences["rest_days"]) if preferences else get_rest_days(c,user_id)
-        today_weekday=c.execute("SELECT extract(dow from current_date)::int weekday").fetchone()["weekday"]
+        today_weekday=(today_date.weekday()+1)%7
         today_is_rest_day=today_weekday in rest_days
         weekly=c.execute("""SELECT greatest(0,least(250,
             (SELECT coalesce(sum(exp_amount),0) FROM exp_records WHERE user_id=%s
@@ -25,7 +26,7 @@ def dashboard(user_id, conn=None):
               AND date_trunc('week',created_at::date)=date_trunc('week',current_date)
               AND date_trunc('month',created_at)=date_trunc('month',current_timestamp)))) total""",(user_id,user_id)).fetchone()
         exam_week=c.execute("""SELECT id,label,start_date,end_date FROM exam_weeks
-            WHERE end_date>=current_date ORDER BY start_date,id LIMIT 1""").fetchone()
+            WHERE end_date>=(now() AT TIME ZONE 'Asia/Kolkata')::date ORDER BY start_date,id LIMIT 1""").fetchone()
         streak=c.execute("""SELECT coalesce(s.current_streak,0)+
             coalesce(x.current_streak_delta,0) current_streak,
             coalesce(s.longest_streak,0)+coalesce(x.longest_streak_delta,0) longest_streak,s.last_workout_date
@@ -33,7 +34,7 @@ def dashboard(user_id, conn=None):
             LEFT JOIN (SELECT user_id,sum(current_streak_delta) current_streak_delta,
                 sum(longest_streak_delta) longest_streak_delta FROM exp_adjustments WHERE user_id=%s GROUP BY user_id) x
                 ON x.user_id=u.user_id""",(user_id,user_id)).fetchone()
-        today=c.execute("SELECT coalesce(sum(exp_amount),0) exp FROM exp_records WHERE user_id=%s AND activity_date=current_date",(user_id,)).fetchone()
+        today=c.execute("SELECT coalesce(sum(exp_amount),0) exp FROM exp_records WHERE user_id=%s AND activity_date=%s",(user_id,today_date)).fetchone()
         total=c.execute("""SELECT coalesce((SELECT sum(exp_amount) FROM exp_records WHERE user_id=%s),0) +
             coalesce((SELECT sum(amount) FROM exp_adjustments WHERE user_id=%s),0) exp,
             coalesce((SELECT sum(exp_amount) FROM exp_records WHERE user_id=%s
@@ -42,9 +43,9 @@ def dashboard(user_id, conn=None):
               AND date_trunc('month',created_at)=date_trunc('month',current_timestamp)),0) monthly_exp""",
             (user_id,user_id,user_id,user_id)).fetchone()
         periods=c.execute("""SELECT e.activity_period,e.exp_amount,w.duration FROM exp_records e
-            JOIN workouts w ON w.id=e.workout_id WHERE e.user_id=%s AND e.activity_date=current_date""",(user_id,)).fetchall()
+            JOIN workouts w ON w.id=e.workout_id WHERE e.user_id=%s AND e.activity_date=%s""",(user_id,today_date)).fetchall()
         today_workouts=c.execute("""SELECT start_time,duration FROM workouts
-            WHERE user_id=%s AND workout_date=current_date ORDER BY start_time DESC,id DESC""",(user_id,)).fetchall()
+            WHERE user_id=%s AND workout_date=%s ORDER BY start_time DESC,id DESC""",(user_id,today_date)).fetchall()
         ranks=c.execute("""WITH circle AS (
             SELECT %s::bigint user_id UNION
             SELECT CASE WHEN user1_id=%s THEN user2_id ELSE user1_id END
