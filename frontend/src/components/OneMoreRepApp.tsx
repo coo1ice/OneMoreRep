@@ -37,6 +37,16 @@ const routeView = (pathname: string): View => {
   return 'dashboard';
 };
 const isAppRoute = (pathname: string) => pathname === '/dashboard' || pathname === `/${routeView(pathname)}`;
+const indiaDateKey = (date = new Date()) => new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit',
+}).format(date);
+const nextIndiaMidnight = () => {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(new Date());
+  const part = (type: string) => Number(parts.find((item) => item.type === type)?.value);
+  return Date.UTC(part('year'), part('month') - 1, part('day') + 1, -5, -30);
+};
 
 export function OneMoreRepApp() {
   const pathname = usePathname();
@@ -114,6 +124,42 @@ export function OneMoreRepApp() {
     return () => { cancelled = true; };
   }, [user, view, pathname, loadView]);
 
+  useEffect(() => {
+    if (!user) return;
+    let lastDate = indiaDateKey();
+    let timer: ReturnType<typeof setTimeout>;
+    let active = true;
+    const refreshForNewDay = () => {
+      const currentDate = indiaDateKey();
+      if (currentDate !== lastDate) {
+        lastDate = currentDate;
+        void api.dashboard().then((dashboard) => {
+          if (active) patchData({ dashboard });
+        }).catch(() => {});
+      }
+    };
+    const scheduleRefresh = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        refreshForNewDay();
+        if (active) scheduleRefresh();
+      }, Math.max(1000, nextIndiaMidnight() - Date.now() + 1000));
+    };
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        refreshForNewDay();
+        scheduleRefresh();
+      }
+    };
+    scheduleRefresh();
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [user]);
+
   async function submitAuth(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError(''); setBusy(true);
     const form = new FormData(event.currentTarget);
@@ -176,7 +222,7 @@ export function OneMoreRepApp() {
         <button className="brand" onClick={() => selectView('dashboard')} aria-label="OneMoreRep home">
           <Image className="brand-mark brand-logo" src="/onemorerep-logo.png" alt="" width={42} height={42} priority /><span className="brand-copy"><strong>OneMoreRep</strong><small>One more day. One more rep.</small></span>
         </button>
-        <div className="topbar-right"><span className="topbar-date">{new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span><span className="top-exp"><Sparkles size={15} /> {dashboard?.monthly_exp?.toLocaleString() ?? '—'} EXP</span><button className="avatar" title={user.display_name}>{initials(user.display_name)}</button></div>
+        <div className="topbar-right"><span className="topbar-date">{new Intl.DateTimeFormat(undefined,{timeZone:'Asia/Kolkata',month:'short',day:'numeric'}).format(new Date())}</span><span className="top-exp"><Sparkles size={15} /> {dashboard?.monthly_exp?.toLocaleString() ?? '—'} EXP</span><button className="avatar" title={user.display_name}>{initials(user.display_name)}</button></div>
       </header>
 
       <div className="workspace">
