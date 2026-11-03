@@ -283,4 +283,5 @@ tbody tr:hover{background:#22272E}
 @media(max-width:760px){.rest-days-setting{grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:10px}.rest-days-label{grid-column:1/-1}.rest-day-controls{gap:5px}.rest-day-bubble{padding:0 7px}.rest-days-save{align-self:end}}
 @media(max-width:620px){.exam-week-form{grid-template-columns:1fr 1fr}.exam-week-form label:first-child{grid-column:1/-1}.exam-week-form button{grid-column:1/-1}}
 @media(max-width:760px){.activity-type-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:8px;padding:6px;margin-bottom:18px}.activity-type-switch button{justify-content:center;min-width:0;min-height:44px;padding:10px 8px;font-size:11px}.activity-type-switch button svg{flex:0 0 auto}}
+.current-user-row:not(:hover){background:transparent}
 
