@@ -63,7 +63,7 @@ html,body{background:var(--bg);color:var(--text)}
 .metric-icon.green,.friend-badge,.form-success{background:#163426;color:var(--green);border-color:#24583d}.form-error,.error-banner{background:#351c20;color:#ff9292;border-color:#6b3038}
 input,select,textarea,.auth-form input,.activity-form input,.friends-side input,.comment-form input,.admin-edit-form input,.admin-edit-form textarea{background:#0F1115;color:var(--text);border-color:var(--border)}
 input::placeholder,textarea::placeholder{color:#737b86}select option{background:#181C22;color:var(--text)}
-th{background:#22272E;color:var(--muted)}td{color:#D5D8DC;border-color:#30363D}tbody tr:hover{background:#20242a}.current-user-row{background:#28251b}
+th{background:#22272E;color:var(--muted)}td{color:#D5D8DC;border-color:#30363D}tbody tr:hover{background:#20242a}
 .period-row,.admin-record,.admin-engagement,.sidebar-user,.profile-hero,.profile-facts,.feed-actions,.feed-card-footer,.activity-detail,.form-bottom{border-color:var(--border)}
 .progress-card>p,.admin-record>p,.admin-engagement p,.comment-row p,.shared-achievement b,.shared-workout-copy b,.table-kind,.profile-facts b{color:var(--text)}
 .progress-image,.admin-image,.feed-image-wrap{background:#0F1115}.feed-action{color:var(--muted)}.feed-action-liked{color:#ff6572}.feed-privacy-note,.comment-row small,.admin-record>small,.admin-engagement small{color:var(--muted)}
@@ -124,7 +124,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .profile-hero,.profile-facts,.workout-row,.feed-card-footer,.friend-row,.period-row,.outgoing-row{border-color:var(--border)}
 th{background:var(--soft);color:var(--muted)}
 td,.table-person,.workout-duration{color:var(--muted)}
-tbody tr:hover,.current-user-row{background:#22272E}
+tbody tr:hover{background:#22272E}
 .primary-button{background:var(--navy-light);color:#0F1115;box-shadow:0 2px 12px rgba(184,245,0,.12)}
 .primary-button:hover:not(:disabled){background:#c9ff18}
 .error-banner,.form-error{background:#351c20;border-color:#593238;color:#ff9292}
