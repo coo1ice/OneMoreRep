@@ -104,6 +104,8 @@ def statistics(user_id):
         (SELECT coalesce(sum(amount),0) FROM exp_adjustments WHERE user_id=%s) total_exp,
         (SELECT count(*) FROM workouts WHERE user_id=%s) +
         (SELECT coalesce(sum(workout_delta),0) FROM exp_adjustments WHERE user_id=%s) total_workouts,
+        (SELECT count(*) FROM friendships WHERE status='accepted' AND (user1_id=%s OR user2_id=%s)) total_friends,
+        (SELECT count(DISTINCT workout_date) FROM workouts WHERE user_id=%s) active_days,
         (SELECT count(*) FROM workouts WHERE user_id=%s AND workout_type='Strength') strength_workouts,
         (SELECT count(*) FROM workouts WHERE user_id=%s AND workout_type='Walking') walking_sessions,
         (SELECT count(*) FROM workouts WHERE user_id=%s AND workout_type='Cycling') cycling_sessions,
@@ -118,4 +120,4 @@ def statistics(user_id):
         (SELECT coalesce(sum(longest_streak_delta),0) FROM exp_adjustments WHERE user_id=%s) longest_streak,
         coalesce((SELECT current_streak FROM streaks WHERE user_id=%s),0) +
         (SELECT coalesce(sum(current_streak_delta),0) FROM exp_adjustments WHERE user_id=%s) current_streak""",
-        (user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id)).fetchone()
+        (user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id,user_id)).fetchone()
