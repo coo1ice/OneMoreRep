@@ -4,15 +4,34 @@ import config
 def _time(value):
     return time.fromisoformat(value) if isinstance(value, str) else value
 
-def activity_period(start_time):
+def activity_period(start_time, duration=None):
     value = _time(start_time)
-    if _time(config.MORNING_START) <= value <= _time(config.MORNING_END): return "morning"
-    if _time(config.EVENING_START) <= value <= _time(config.EVENING_END): return "evening"
+    if duration is None:
+        if _time(config.MORNING_START) <= value <= _time(config.MORNING_END): return "morning"
+        if _time(config.EVENING_START) <= value <= _time(config.EVENING_END): return "evening"
+        return None
+
+    start_seconds = value.hour * 3600 + value.minute * 60 + value.second
+    duration_seconds = duration.total_seconds() if isinstance(duration, timedelta) else float(duration)
+    end_seconds = start_seconds + duration_seconds
+    windows = (
+        ("morning", _time(config.MORNING_START), _time(config.MORNING_END)),
+        ("evening", _time(config.EVENING_START), _time(config.EVENING_END)),
+    )
+    overlaps = []
+    for period, window_start, window_end in windows:
+        window_start_seconds = window_start.hour * 3600 + window_start.minute * 60 + window_start.second
+        window_end_seconds = window_end.hour * 3600 + window_end.minute * 60 + window_end.second
+        overlap = min(end_seconds, window_end_seconds) - max(start_seconds, window_start_seconds)
+        if overlap > 0:
+            overlaps.append((overlap, period))
+    if overlaps:
+        return max(overlaps)[1]
     return None
 
 def _period_award(duration, start_time):
     seconds = duration.total_seconds() if isinstance(duration, timedelta) else float(duration)
-    period=activity_period(start_time)
+    period=activity_period(start_time, seconds)
     if not period or seconds<1800: return period,0
     return period,30 if period=="morning" else 20
 

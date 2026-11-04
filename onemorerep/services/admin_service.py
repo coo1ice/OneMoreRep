@@ -287,7 +287,7 @@ def delete_workout(user_id,workout_id):
             weekly_totals[period]=weekly_totals.get(period,0)+item["amount"]+item["weekly_amount"]
         awarded=set()
         for row in rows:
-            period=activity_period(row["start_time"])
+            period=activity_period(row["start_time"],row["duration"])
             amount=calculate_exp(row["duration"],row["start_time"])
             slot=(row["workout_date"],period)
             week_start=row["workout_date"]-timedelta(days=row["workout_date"].weekday())

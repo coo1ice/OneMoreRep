@@ -60,7 +60,7 @@ def dashboard(user_id, conn=None):
           (user_id,user_id,user_id,user_id)).fetchall()
     by={"morning":{"exp":0,"duration":0},"evening":{"exp":0,"duration":0}}
     for workout in today_workouts:
-        period=activity_period(workout["start_time"])
+        period=activity_period(workout["start_time"],workout["duration"])
         if period and by[period]["duration"]==0:
             by[period]["duration"]=workout["duration"]
     for period in periods:

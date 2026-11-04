@@ -12,7 +12,7 @@ Audit date: 2026-10-04. This records what is present in this checkout, what pass
 
 ## Requested features
 
-- [x] Strength, walking, and sports workout logging; morning EXP window 05:00–10:00 and evening window 17:00–22:00.
+- [x] Strength, walking, and sports workout logging; morning EXP window 05:00–09:00 and evening window 17:00–21:00.
 - [x] Progress reports with date, notes, and optional fitness photo; no required weight field.
 - [x] Optional workout photos and a feed control for including the photo when sharing a workout.
 - [x] Private friend feed with workout and achievement posts, likes, comments, and group management.
