@@ -3,12 +3,13 @@
 import { useCallback, useEffect, useReducer, useRef, useState, type FormEvent } from 'react';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
-import { Activity, BarChart3, Check, Clock3, LayoutDashboard, LoaderCircle, LogOut, Menu, Plus, ShieldCheck, Sparkles, Trophy, UserPlus, UserRound, Users, X } from 'lucide-react';
+import { Activity, BarChart3, Check, Clock3, LayoutDashboard, LoaderCircle, LogOut, Medal, Menu, Plus, ShieldCheck, Trophy, UserPlus, UserRound, Users, X } from 'lucide-react';
 import { api } from '@/lib/api';
 import type { User } from '@/types';
 import type { View } from '@/components/views/types';
 import { durationLabel, initials, LoadingSkeleton } from '@/components/views/shared';
 import { appDataReducer, initialAppData } from '@/components/app-state';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { AuthScreen } from '@/components/views/auth';
 import { DashboardView } from '@/components/views/dashboard';
 import { FeedView } from '@/components/views/feed';
@@ -18,14 +19,14 @@ import { ExpView, HistoryView, LeaderboardView, ProfileView, StatisticsView } fr
 import { AdminView } from '@/components/views/admin';
 
 const nav: { id: View; label: string; icon: typeof Activity }[] = [
-  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { id: 'feed', label: 'Friends feed', icon: Users },
-  { id: 'activity', label: 'New activity', icon: Plus },
-  { id: 'progress', label: 'Progress reports', icon: Activity },
-  { id: 'history', label: 'History', icon: Clock3 },
-  { id: 'exp', label: 'EXP history', icon: Sparkles },
-  { id: 'leaderboard', label: 'Leaderboard', icon: Trophy },
-  { id: 'statistics', label: 'Statistics', icon: BarChart3 },
+  { id: 'dashboard', label: 'Today', icon: LayoutDashboard },
+  { id: 'feed', label: 'Feed', icon: Users },
+  { id: 'activity', label: 'Log session', icon: Plus },
+  { id: 'progress', label: 'Check-ins', icon: Activity },
+  { id: 'history', label: 'Sessions', icon: Clock3 },
+  { id: 'exp', label: 'Points', icon: Medal },
+  { id: 'leaderboard', label: 'Standings', icon: Trophy },
+  { id: 'statistics', label: 'Totals', icon: BarChart3 },
   { id: 'friends', label: 'Friends', icon: UserPlus },
   { id: 'profile', label: 'Profile', icon: UserRound },
 ];
@@ -227,14 +228,14 @@ export function OneMoreRepApp() {
       <header className="topbar">
         <button className="mobile-menu icon-button" onClick={() => setMobileNav((v) => !v)} aria-label="Toggle navigation"><Menu size={21} /></button>
         <button className="brand" onClick={() => selectView('dashboard')} aria-label="OneMoreRep home">
-          <Image className="brand-mark brand-logo" src="/onemorerep-logo.png" alt="" width={42} height={42} priority /><span className="brand-copy"><strong>OneMoreRep</strong><small>One more day. One more rep.</small></span>
+          <Image className="brand-mark brand-logo" src="/onemorerep-logo.png" alt="" width={42} height={42} priority /><span className="brand-copy"><strong>OneMoreRep</strong><small>Morning 30 · Evening 20</small></span>
         </button>
-        <div className="topbar-right"><span className="topbar-date">{new Intl.DateTimeFormat(undefined,{timeZone:'Asia/Kolkata',month:'short',day:'numeric'}).format(new Date())}</span><span className="top-exp"><Sparkles size={15} /> {dashboard?.monthly_exp?.toLocaleString() ?? '—'} EXP</span><button className="avatar" title={user.display_name}>{initials(user.display_name)}</button></div>
+        <div className="topbar-right"><ThemeToggle /><span className="topbar-date">{new Intl.DateTimeFormat(undefined,{timeZone:'Asia/Kolkata',month:'short',day:'numeric'}).format(new Date())}</span><span className="top-exp" title="EXP earned this month"><span className="bib-label">Month</span> {dashboard?.monthly_exp?.toLocaleString() ?? '—'} <span className="bib-unit">EXP</span></span><button className="avatar" title={user.display_name}>{initials(user.display_name)}</button></div>
       </header>
 
       <div className="workspace">
         <aside className={`sidebar ${mobileNav ? 'sidebar-open' : ''}`}>
-          <div className="sidebar-label">YOUR SPACE</div>
+          <div className="sidebar-label">Club</div>
           <nav aria-label="Main navigation">
             {[...nav, ...(user.role === 'admin' ? [{ id: 'admin' as const, label: 'Admin', icon: ShieldCheck }] : [])].map(({ id, label, icon: Icon }) => <button key={id} className={`nav-item ${view === id ? 'nav-active' : ''}`} onClick={() => selectView(id)}><Icon size={18} strokeWidth={2} /><span>{label}</span></button>)}
           </nav>

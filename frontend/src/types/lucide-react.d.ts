@@ -23,12 +23,15 @@ declare module "lucide-react" {
   export const LayoutDashboard: LucideIcon;
   export const LoaderCircle: LucideIcon;
   export const LogOut: LucideIcon;
+  export const Medal: LucideIcon;
   export const Menu: LucideIcon;
+  export const Moon: LucideIcon;
   export const Plus: LucideIcon;
   export const Repeat2: LucideIcon;
   export const Send: LucideIcon;
   export const ShieldCheck: LucideIcon;
   export const Sparkles: LucideIcon;
+  export const Sun: LucideIcon;
   export const Trophy: LucideIcon;
   export const Trash2: LucideIcon;
   export const UserPlus: LucideIcon;
