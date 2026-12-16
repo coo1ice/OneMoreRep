@@ -1,13 +1,13 @@
 import { type FormEvent } from 'react';
-import Image from 'next/image';
 import { ChevronRight, Flame, LoaderCircle, ShieldCheck, Trophy, Users } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { BrandMark } from '@/components/BrandMark';
 
 export function AuthScreen({ mode, setMode, onSubmit, busy, error }: { mode: 'login'|'register'; setMode:(mode:'login'|'register')=>void; onSubmit:(event:FormEvent<HTMLFormElement>)=>void; busy:boolean; error:string }) {
   return (
     <main className="auth-page">
       <div className="auth-side">
-        <Image className="brand-mark brand-logo auth-mark" src="/onemorerep-logo.png" alt="OneMoreRep" width={42} height={42} priority />
+        <BrandMark className="brand-mark brand-logo auth-mark" />
         <div className="auth-brand">OneMoreRep</div>
         <div className="auth-badge">Training club</div>
         <h1>Log the session.<br /><span>Hold the board.</span></h1>

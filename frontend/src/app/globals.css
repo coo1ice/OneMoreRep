@@ -125,9 +125,9 @@ h1, h2, h3, .brand-copy strong, .nav-item, .primary-button, .secondary-button, .
 .brand-mark, .brand-logo {
   width: 40px;
   height: 40px;
-  object-fit: cover;
-  background: var(--lane);
-  border-radius: 2px;
+  flex: 0 0 auto;
+  display: block;
+  border-radius: 50%;
 }
 .brand-copy { display: grid; gap: 0; }
 .brand-copy strong {
@@ -943,7 +943,7 @@ tbody tr:hover { background: var(--row-hover); }
   flex-direction: column;
   justify-content: center;
 }
-.auth-mark { background: var(--paper); margin-bottom: 12px; }
+.auth-mark { margin-bottom: 12px; }
 .auth-brand { font-size: 28px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
 .auth-badge {
   display: flex;

@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useReducer, useRef, useState, type FormEvent } from 'react';
-import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { Activity, BarChart3, Check, Clock3, LayoutDashboard, LoaderCircle, LogOut, Medal, Menu, Plus, ShieldCheck, Trophy, UserPlus, UserRound, Users, X } from 'lucide-react';
 import { api } from '@/lib/api';
@@ -10,6 +9,7 @@ import type { View } from '@/components/views/types';
 import { durationLabel, initials, LoadingSkeleton } from '@/components/views/shared';
 import { appDataReducer, initialAppData } from '@/components/app-state';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { BrandMark } from '@/components/BrandMark';
 import { AuthScreen } from '@/components/views/auth';
 import { DashboardView } from '@/components/views/dashboard';
 import { FeedView } from '@/components/views/feed';
@@ -228,7 +228,7 @@ export function OneMoreRepApp() {
       <header className="topbar">
         <button className="mobile-menu icon-button" onClick={() => setMobileNav((v) => !v)} aria-label="Toggle navigation"><Menu size={21} /></button>
         <button className="brand" onClick={() => selectView('dashboard')} aria-label="OneMoreRep home">
-          <Image className="brand-mark brand-logo" src="/onemorerep-logo.png" alt="" width={42} height={42} priority /><span className="brand-copy"><strong>OneMoreRep</strong><small>Morning 30 · Evening 20</small></span>
+          <BrandMark className="brand-mark brand-logo" /><span className="brand-copy"><strong>OneMoreRep</strong><small>Morning 30 · Evening 20</small></span>
         </button>
         <div className="topbar-right"><ThemeToggle /><span className="topbar-date">{new Intl.DateTimeFormat(undefined,{timeZone:'Asia/Kolkata',month:'short',day:'numeric'}).format(new Date())}</span><span className="top-exp" title="EXP earned this month"><span className="bib-label">Month</span> {dashboard?.monthly_exp?.toLocaleString() ?? '—'} <span className="bib-unit">EXP</span></span><button className="avatar" title={user.display_name}>{initials(user.display_name)}</button></div>
       </header>

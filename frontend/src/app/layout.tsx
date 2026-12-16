@@ -20,6 +20,7 @@ const condensed = Barlow_Condensed({
 export const metadata: Metadata = {
   title: 'OneMoreRep',
   description: 'Log sessions, keep a streak, and see the monthly standings for your training group.',
+  icons: { icon: '/icon.svg' },
 };
 
 const themeBoot = `(function(){try{if(localStorage.getItem('omr-theme')==='dark')document.documentElement.dataset.theme='dark';}catch(e){}})();`;
