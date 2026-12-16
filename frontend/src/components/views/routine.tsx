@@ -38,6 +38,7 @@ export function TodayRoutine({ routine, onNavigate }: { routine: RoutineDay[] | 
 
 export function RoutineView({ routine, onSave }: { routine: RoutineDay[] | null; onSave: (days: RoutineDay[]) => Promise<void> }) {
   const [draft, setDraft] = useState<RoutineDay[]>(routine?.length === 7 ? routine : starterRoutine);
+  const [selectedDay, setSelectedDay] = useState(getRoutineDayIndex());
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   useEffect(() => { if (routine?.length === 7) setDraft(routine); }, [routine]);
@@ -54,20 +55,27 @@ export function RoutineView({ routine, onSave }: { routine: RoutineDay[] | null;
     finally { setSaving(false); }
   }
 
+  const activeDay = draft.find((item) => item.day === selectedDay) ?? draft[0];
+
   return <>
     <PageHeading title="Workout routine" action={<button className="primary-button" onClick={() => void save()} disabled={saving}><Check size={16}/>{saving ? 'Saving…' : 'Save routine'}</button>} />
-    <TodayRoutine routine={draft} />
-    <section className="routine-week-section">
-      <div className="panel-heading"><div><span className="panel-kicker">Weekly plan</span><h2>Set up your week</h2></div><Dumbbell className="heading-icon" size={21}/></div>
+    <section className="panel routine-editor">
+      <div className="panel-heading"><div><span className="panel-kicker">Weekly plan</span><h2>Build your split</h2></div><Dumbbell className="heading-icon" size={21}/></div>
       {error && <div className="form-error" role="alert">{error}</div>}
-      <div className="routine-week-grid">{draft.map((item) => <article className={`panel routine-day-editor${item.is_rest ? ' routine-day-rest' : ''}`} key={item.day}>
-        <div className="routine-day-heading"><h3>{dayNames[item.day]}</h3><button type="button" className={`routine-rest-toggle${item.is_rest ? ' is-rest' : ''}`} aria-pressed={item.is_rest} onClick={() => update(item.day, item.is_rest ? { is_rest: false, title: '', focus: '' } : { is_rest: true, title: 'Rest', focus: '', exercises: [] })}>{item.is_rest ? 'Rest day' : 'Set rest day'}</button></div>
-        {item.is_rest ? <p className="muted routine-rest-label">Rest</p> : <div className="routine-fields">
-          <label>Session<input maxLength={80} value={item.title} onChange={(event) => update(item.day, { title: event.target.value })} placeholder="e.g. Upper body" /></label>
-          <label>Muscle groups<input maxLength={250} value={item.focus} onChange={(event) => update(item.day, { focus: event.target.value })} placeholder="e.g. Chest, back, shoulders" /></label>
-          <label>Exercises<textarea maxLength={2400} rows={3} value={item.exercises.join('\n')} onChange={(event) => update(item.day, { exercises: event.target.value.split('\n').map((value) => value.trim().slice(0, 120)).filter(Boolean).slice(0, 20) })} placeholder="One exercise per line" /></label>
+      <div className="routine-day-picker" role="group" aria-label="Choose a day to edit">{draft.map((item) => {
+        const shortTitle = item.is_rest ? 'Rest' : item.title.replace(/^(Strength|Hypertrophy) · /, '') || 'Workout';
+        return <button type="button" key={item.day} className={`routine-day-tab${selectedDay === item.day ? ' selected' : ''}${getRoutineDayIndex() === item.day ? ' is-today' : ''}`} aria-pressed={selectedDay === item.day} onClick={() => setSelectedDay(item.day)}><strong>{dayNames[item.day].slice(0, 3)}</strong><small>{shortTitle}</small></button>;
+      })}</div>
+      <div className="routine-day-form">
+        <div className="routine-day-heading"><div><span className="routine-selected-day">{dayNames[activeDay.day]}{selectedDay === getRoutineDayIndex() ? ' · Today' : ''}</span><h3>{activeDay.is_rest ? 'Rest day' : activeDay.title || 'Workout'}</h3></div>
+          <button type="button" className={`routine-rest-toggle${activeDay.is_rest ? ' is-rest' : ''}`} aria-pressed={activeDay.is_rest} onClick={() => update(activeDay.day, activeDay.is_rest ? { is_rest: false, title: '', focus: '' } : { is_rest: true, title: 'Rest', focus: '', exercises: [] })}>{activeDay.is_rest ? 'Add workout' : 'Mark rest day'}</button>
+        </div>
+        {activeDay.is_rest ? <div className="routine-rest-message">Rest day</div> : <div className="routine-fields">
+          <label>Session name<input maxLength={80} value={activeDay.title} onChange={(event) => update(activeDay.day, { title: event.target.value })} placeholder="e.g. Upper body" /></label>
+          <label>Muscle groups<input maxLength={250} value={activeDay.focus} onChange={(event) => update(activeDay.day, { focus: event.target.value })} placeholder="e.g. Chest, back, shoulders" /></label>
+          <label className="routine-exercise-field">Exercises<textarea maxLength={2400} rows={4} value={activeDay.exercises.join('\n')} onChange={(event) => update(activeDay.day, { exercises: event.target.value.split('\n').map((value) => value.trim().slice(0, 120)).filter(Boolean).slice(0, 20) })} placeholder={'One exercise per line\nBarbell row\nLat pulldown'} /></label>
         </div>}
-      </article>)}</div>
+      </div>
     </section>
   </>;
 }
