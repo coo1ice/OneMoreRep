@@ -1,4 +1,5 @@
 export type User = { id: number; username: string; display_name: string; role: 'user' | 'admin' };
+export type RoutineDay = { day: number; title: string; focus: string; exercises: string[]; is_rest: boolean };
 export type AdminAccount = User & { created_at: string; total_exp:number; weekly_exp:number; monthly_exp:number; current_streak:number; longest_streak:number; workout_count: number; progress_count: number; post_count: number };
 export type LeaderboardChanges = {amount:number;weekly_amount:number;monthly_amount:number;current_streak_delta:number;longest_streak_delta:number;workout_delta:number};
 export type AdminReport = {

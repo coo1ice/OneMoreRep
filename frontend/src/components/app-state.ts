@@ -8,6 +8,7 @@ import type {
   FriendList,
   LeaderboardRow,
   ProgressReport,
+  RoutineDay,
   Statistics,
   Workout,
 } from '@/types';
@@ -24,6 +25,7 @@ export type AppData = {
   achievements: Achievement[];
   progressReports: ProgressReport[];
   adminUsers: AdminAccount[];
+  routine: RoutineDay[] | null;
 };
 
 export const initialAppData: AppData = {
@@ -38,6 +40,7 @@ export const initialAppData: AppData = {
   achievements: [],
   progressReports: [],
   adminUsers: [],
+  routine: null,
 };
 
 export function appDataReducer(state: AppData, update: Partial<AppData>): AppData {

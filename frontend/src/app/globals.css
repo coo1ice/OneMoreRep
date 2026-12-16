@@ -127,7 +127,6 @@ h1, h2, h3, .brand-copy strong, .nav-item, .primary-button, .secondary-button, .
   height: 40px;
   flex: 0 0 auto;
   display: block;
-  border-radius: 50%;
 }
 .brand-copy { display: grid; gap: 0; }
 .brand-copy strong {
@@ -903,6 +902,22 @@ tbody tr:hover { background: var(--row-hover); }
 .rest-day-bubble.rest-day-selected svg { color: var(--chalk); }
 .rest-days-save { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 
+.today-routine { margin-bottom: 16px; }
+.routine-today-focus { margin: 0; color: var(--steel); }
+.routine-exercises { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 6px; }
+.routine-week-section { padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+.routine-week-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+.routine-day-editor { min-width: 0; padding: 16px 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; box-shadow: none; }
+.routine-day-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+.routine-day-heading h3 { margin: 0; font-size: 19px; }
+.routine-rest-toggle { min-height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--soft); color: var(--steel); }
+.routine-rest-toggle.is-rest { border-color: var(--ice); color: var(--ice); }
+.routine-fields { display: grid; gap: 10px; }
+.routine-fields label { display: grid; gap: 5px; color: var(--steel); font-size: 13px; }
+.routine-fields input, .routine-fields textarea { width: 100%; min-width: 0; }
+.routine-fields textarea { resize: vertical; }
+.routine-rest-label { margin: 0; }
+
 .progress-form, .progress-history { display: grid; gap: 12px; }
 .progress-date { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 18px; }
 .progress-history .progress-card { padding: 14px 0; background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
@@ -1129,6 +1144,8 @@ tbody tr:hover { background: var(--row-hover); }
   .friend-empty .text-button { margin-left: 0; }
   .group-create-form, .leaderboard-scope { flex-direction: column; align-items: stretch; }
   .group-create-form input, .group-create-form select, .group-create-form button, .leaderboard-scope select { width: 100%; }
+  .routine-week-section { padding: 16px; }
+  .routine-week-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 520px) {
   .top-exp .bib-label { display: none; }

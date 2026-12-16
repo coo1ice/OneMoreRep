@@ -2,13 +2,13 @@
   <style>
     .background { fill: #f6f7f4; }
     .mark { fill: #171a17; stroke: #171a17; }
-    .loop { fill: none; stroke-width: 90; stroke-linecap: round; stroke-linejoin: round; }
+    .loop { fill: none; stroke-width: 60; stroke-linecap: round; stroke-linejoin: round; }
     @media (prefers-color-scheme: dark) {
       .background { fill: #1a201c; }
       .mark { fill: #e6ebe4; stroke: #e6ebe4; }
     }
   </style>
   <rect class="background" width="1000" height="1000" rx="150" />
-  <path class="mark loop" d="M 620 460 H 310 A 190 190 0 0 0 310 840 H 690 A 190 190 0 0 0 690 460 H 620" />
-  <path class="mark" d="M 500 500 L 690 400 V 465 H 830 L 690 535 V 600 Z" />
+  <path class="mark loop" d="M 710 430 H 290 A 130 130 0 0 0 290 690 H 710 A 130 130 0 0 0 710 430 H 650" />
+  <path class="mark" d="M 650 400 L 500 470 L 650 540 V 500 H 760 V 440 H 650 Z" />
 </svg>

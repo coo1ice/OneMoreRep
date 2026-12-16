@@ -1,6 +1,7 @@
 """FastAPI application backing the OneMoreRep website."""
 from contextlib import asynccontextmanager
 from datetime import date, time
+import json
 import logging
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
@@ -121,6 +122,16 @@ class AdminStreakFreezeUpdate(BaseModel):
 
 class RestDaysUpdate(BaseModel):
     rest_days:list[int]=Field(min_length=2,max_length=2)
+
+class RoutineDayIn(BaseModel):
+    day:int=Field(ge=0,le=6)
+    title:str=Field(default="",max_length=80)
+    focus:str=Field(default="",max_length=250)
+    exercises:list[Annotated[str,Field(min_length=1,max_length=120)]]=Field(default_factory=list,max_length=20)
+    is_rest:bool=False
+
+class WorkoutRoutineIn(BaseModel):
+    days:list[RoutineDayIn]=Field(min_length=7,max_length=7)
 
 
 class ExamWeekIn(BaseModel):
@@ -250,11 +261,13 @@ def bootstrap(request:Request):
         if not user:
             raise HTTPException(status_code=401,detail="Sign in to continue.")
         user=dict(user)
+        routine=conn.execute("SELECT days FROM user_routines WHERE user_id=%s",(user["id"],)).fetchone()
         return {
             "user":user,
             "dashboard":report_service.dashboard(user["id"],conn),
             "feed":get_feed(user["id"],limit=3,conn=conn),
             "workouts":report_service.history(user["id"],conn=conn,limit=4),
+            "routine":routine["days"] if routine else None,
         }
 
 
@@ -409,6 +422,33 @@ def update_rest_days(payload:RestDaysUpdate,user:Annotated[dict,Depends(current_
     except ValueError as exc:
         raise HTTPException(status_code=422,detail=str(exc)) from exc
     return {"rest_days":result}
+
+
+@app.get("/api/routine")
+def get_workout_routine(user:Annotated[dict,Depends(current_user)]):
+    with connect() as conn:
+        row=conn.execute("SELECT days FROM user_routines WHERE user_id=%s",(user["id"],)).fetchone()
+    return row["days"] if row else None
+
+
+@app.put("/api/routine")
+def save_workout_routine(payload:WorkoutRoutineIn,user:Annotated[dict,Depends(current_user)]):
+    days=[day.model_dump() for day in payload.days]
+    if {day["day"] for day in days}!=set(range(7)):
+        raise HTTPException(status_code=422,detail="Add one routine for each day of the week.")
+    for day in days:
+        if day["is_rest"]:
+            day["title"]="Rest"
+            day["focus"]=""
+            day["exercises"]=[]
+        else:
+            day["title"]=day["title"].strip()
+            day["focus"]=day["focus"].strip()
+            day["exercises"]=[exercise.strip() for exercise in day["exercises"] if exercise.strip()]
+    with connect() as conn:
+        conn.execute("""INSERT INTO user_routines(user_id,days) VALUES (%s,%s::jsonb)
+            ON CONFLICT(user_id) DO UPDATE SET days=excluded.days,updated_at=now()""",(user["id"],json.dumps(days)))
+    return days
 
 
 @app.put("/api/admin/users/{user_id}/rest-days")

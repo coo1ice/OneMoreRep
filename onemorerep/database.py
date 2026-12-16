@@ -170,6 +170,11 @@ def initialize_schema():
             CHECK(cardinality(rest_days)=2 AND rest_days[1]<>rest_days[2]
               AND rest_days <@ ARRAY[0,1,2,3,4,5,6]::integer[])
         )""",
+        """CREATE TABLE IF NOT EXISTS user_routines (
+            user_id BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+            days JSONB NOT NULL,
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+        )""",
         """CREATE TABLE IF NOT EXISTS exam_weeks (
             id BIGSERIAL PRIMARY KEY,
             start_date DATE NOT NULL,
