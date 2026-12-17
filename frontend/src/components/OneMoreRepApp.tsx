@@ -230,8 +230,8 @@ export function OneMoreRepApp() {
     <div className="app-frame">
       <header className="topbar">
         <button className="mobile-menu icon-button" onClick={() => setMobileNav((v) => !v)} aria-label="Toggle navigation"><Menu size={21} /></button>
-        <button className="brand" onClick={() => selectView('dashboard')} aria-label="OneMoreRep home">
-          <BrandMark className="brand-mark brand-logo" /><span className="brand-copy"><strong>OneMoreRep</strong><small>Morning 30 · Evening 20</small></span>
+        <button className="brand" onClick={() => selectView('dashboard')} aria-label="OneMoreSet home">
+          <BrandMark className="brand-mark brand-logo" /><span className="brand-copy"><strong>OneMoreSet</strong><small>Morning 30 · Evening 20</small></span>
         </button>
         <div className="topbar-right"><ThemeToggle /><span className="topbar-date">{new Intl.DateTimeFormat(undefined,{timeZone:'Asia/Kolkata',month:'short',day:'numeric'}).format(new Date())}</span><span className="top-exp" title="EXP earned this month"><span className="bib-label">Month</span> {dashboard?.monthly_exp?.toLocaleString() ?? '—'} <span className="bib-unit">EXP</span></span><button className="avatar" title={user.display_name}>{initials(user.display_name)}</button></div>
       </header>

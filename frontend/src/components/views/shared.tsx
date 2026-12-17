@@ -18,7 +18,7 @@ export const niceDate = (value: string | null | undefined) => value ? new Date(`
 export const nicePeriod = (p: string) => p === 'morning' ? 'Morning' : 'Evening'
 
 export function LoadingSkeleton() {
-  return <main className="route-skeleton" role="status" aria-label="Loading OneMoreRep">
+  return <main className="route-skeleton" role="status" aria-label="Loading OneMoreSet">
     <header className="skeleton-topbar"><div className="skeleton-brand"><span className="skeleton-shape skeleton-logo"/><span className="skeleton-brand-copy"><i className="skeleton-shape"/><i className="skeleton-shape"/></span></div><div className="skeleton-tools"><i className="skeleton-shape"/><i className="skeleton-shape"/></div></header>
     <div className="skeleton-workspace"><aside className="skeleton-sidebar"><i className="skeleton-shape skeleton-label"/>{Array.from({length:7},(_,i)=><i className="skeleton-shape skeleton-nav-row" key={i}/>)}</aside>
       <section className="skeleton-content"><div className="skeleton-heading"><div><i className="skeleton-shape skeleton-label"/><i className="skeleton-shape skeleton-title"/><i className="skeleton-shape skeleton-subtitle"/></div><i className="skeleton-shape skeleton-action"/></div>

@@ -8,7 +8,7 @@ export function AuthScreen({ mode, setMode, onSubmit, busy, error }: { mode: 'lo
     <main className="auth-page">
       <div className="auth-side">
         <BrandMark className="brand-mark brand-logo auth-mark" />
-        <div className="auth-brand">OneMoreRep</div>
+        <div className="auth-brand">OneMoreSet</div>
         <div className="auth-badge">Training club</div>
         <h1>Log the session.<br /><span>Hold the board.</span></h1>
         <p>Morning and evening workouts earn EXP. Streaks, photos, and the monthly standings stay inside your group.</p>

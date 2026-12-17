@@ -18,7 +18,7 @@ const condensed = Barlow_Condensed({
 });
 
 export const metadata: Metadata = {
-  title: 'OneMoreRep',
+  title: 'OneMoreSet',
   description: 'Log sessions, keep a streak, and see the monthly standings for your training group.',
   icons: { icon: '/icon.svg' },
 };
